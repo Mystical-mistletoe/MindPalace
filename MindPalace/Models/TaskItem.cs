@@ -20,17 +20,6 @@ namespace MindPalace.Models
         public int? SubjectId { get; set; }
         public Subject? Subject { get; set; }
         public bool IsOverdue => !IsCompleted && Deadline.Date < DateTime.Today;
-        /// <summary>
-        /// вычисление процента выполнения задачи
-        /// </summary>
-        public override double GetCompletionPercentage()
-        {
-            if (IsCompleted)
-                return 100;
-            if (Children.Count == 0)
-                return 0;
-            return Math.Round(Children.Average(x => x.GetCompletionPercentage()), 1);
-        }
 
     }
 }

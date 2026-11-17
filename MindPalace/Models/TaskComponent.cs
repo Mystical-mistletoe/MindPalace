@@ -33,7 +33,20 @@ namespace MindPalace.Models
         /// вычисление процента выполнения элемента
         /// </summary>
         /// <returns></returns>
-        public abstract double GetCompletionPercentage();
+        public virtual double GetCompletionPercentage()
+        {
+            if (IsCompleted)
+            {
+                return 100;
+            }
+
+            if (Children.Count == 0)
+            {
+                return 0;
+            }
+
+            return Math.Round(Children.Average(child => child.GetCompletionPercentage()), 1);
+        }
 
         public bool IsValid()
         {

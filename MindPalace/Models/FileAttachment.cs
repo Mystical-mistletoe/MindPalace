@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace MindPalace.Models
 {
+    /// <summary>
+    /// прикрепление файлов
+    /// </summary>
     public class FileAttachment
     {
         /// <summary>
@@ -20,18 +23,9 @@ namespace MindPalace.Models
         /// полный путь к файлу
         /// </summary>
         public string FilePath { get; set; } = string.Empty;
-        /// <summary>
-        /// размер в байтах
-        /// </summary>
         public long SizeBytes { get; set; }
-        /// <summary>
-        /// дата, время прикрепления
-        /// </summary>
         public DateTime AddedAt { get; set; } = DateTime.Now;
         public int? NoteId { get; set; }
-        /// <summary>
-        /// заметка, к которой прикреплен файл
-        /// </summary>
         public Note? Note { get; set; }
         /// <summary>
         /// размер файла в удобном виде

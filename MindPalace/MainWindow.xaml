@@ -5,8 +5,49 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MindPalace"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800"> 
-    <Grid>
+        Title="MainWindow" Height="450" Width="800">
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="Файл">
+                <MenuItem Header="Выход" />
+            </MenuItem>
+            <MenuItem Header="Справка">
+                <MenuItem Header="О программе"/>
+            </MenuItem>
+        </Menu>
 
-    </Grid>
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem />
+        </StatusBar>
+
+        <TabControl Margin="8">
+            <TabItem Header="Расписание">
+                <Grid Margin="8" />
+            </TabItem>
+
+            <TabItem Header="Заполнить неделю">
+                <Grid Margin="8" />
+            </TabItem>
+
+            <TabItem Header="Заметки">
+                <Grid Margin="8" />
+            </TabItem>
+
+            <TabItem Header="Задачи">
+                <Grid Margin="8" />
+            </TabItem>
+
+            <TabItem Header="Предметы">
+                <Grid Margin="8" />
+            </TabItem>
+
+            <TabItem Header="Звонки">
+                <Grid Margin="8" />
+            </TabItem>
+
+            <TabItem Header="Долги и ДЗ">
+                <Grid Margin="8" />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
 </Window>

@@ -1,10 +1,4 @@
 ﻿using MindPalace.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.Emit;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 
 namespace MindPalace.Data;
@@ -25,6 +19,10 @@ public class AppDbContext : DbContext
     public DbSet<TaskComponent> TaskComponents { get; set; }
     public DbSet<Homework> Homeworks { get; set; }
     public DbSet<FileAttachment> Attachments { get; set; }
+    /// <summary>
+    /// настройка связей и индексов
+    /// </summary>
+    /// <param name="mb"></param>
     protected override void OnModelCreating(ModelBuilder mb)
     {
         mb.Entity<Subject>(e =>
@@ -46,12 +44,6 @@ public class AppDbContext : DbContext
             e.HasIndex(b => new { b.DayOfWeek, b.PairNumber });
         });
 
-        mb.Entity<BellSchedule>(e =>
-        {
-            e.HasKey(b => b.Id);
-            e.HasIndex(b => new { b.DayOfWeek, b.PairNumber });
-        });
-
         mb.Entity<ScheduleItem>(e =>
         {
             e.HasKey(si => si.Id);
@@ -63,6 +55,7 @@ public class AppDbContext : DbContext
                 .WithMany(s => s.ScheduleItems)
                 .HasForeignKey(si => si.SubjectId)
                 .OnDelete(DeleteBehavior.Cascade);
+            // в одной клетке неделя + день + номер пары - одна пара
             e.HasIndex(si => new { si.WeekId, si.DayOfWeek, si.PairNumber }).IsUnique();
         });
 
@@ -78,9 +71,44 @@ public class AppDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(n => n.ScheduleItemId)
                 .OnDelete(DeleteBehavior.SetNull);
-            e.HasIndex(n => n.IsDeleted);
+        });
+        mb.Entity<FileAttachment>(e =>
+        {
+            e.Property(f => f.FileName).HasMaxLength(260).IsRequired();
+            e.Property(f => f.FilePath).HasMaxLength(500).IsRequired();
+
+            e.HasOne(f => f.Note)
+                .WithMany(n => n.Attachments)
+                .HasForeignKey(f => f.NoteId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
-        
+        mb.Entity<TaskItem>(e =>
+        {
+            e.HasOne(t => t.Subject)
+                .WithMany(s => s.Tasks)
+                .HasForeignKey(t => t.SubjectId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        mb.Entity<Homework>(e =>
+        {
+            e.Property(h => h.Title).HasMaxLength(200).IsRequired();
+
+            e.HasOne(h => h.Subject)
+                .WithMany(sub => sub.Homeworks)
+                .HasForeignKey(h => h.SubjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(h => h.PutScheduleItem)
+                .WithMany()
+                .HasForeignKey(h => h.PutScheduleItemId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            e.HasOne(h => h.TakeScheduleItem)
+                .WithMany()
+                .HasForeignKey(h => h.TakeScheduleItemId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
     }
 }

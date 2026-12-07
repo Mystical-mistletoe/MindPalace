@@ -1,12 +1,33 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using MindPalace.Commands;
+using System.Windows.Input;
+using MindPalace.Services;
 
 namespace MindPalace.ViewModels
 {
-    internal class MainViewModel
+    /// <summary>
+    /// главное окно: меню, вкладки
+    /// </summary>
+    public class MainViewModel : BaseViewModel
     {
+        private string _statusText = "Работает";
+        public MainViewModel()
+        {
+            ExitCommand = new RelayCommand(Exit);
+        }
+
+        private void Exit()
+        {
+            LogService.Info("Выход через меню");
+        }
+
+        /// <summary>
+        /// текст в строке состояния
+        /// </summary>
+        public string StatusText
+        {
+            get => _statusText;
+            set => SetProperty(ref _statusText, value);
+        }
+        public ICommand ExitCommand { get; }
     }
 }

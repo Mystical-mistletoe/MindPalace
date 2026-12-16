@@ -5,8 +5,25 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MindPalace.Views"
         mc:Ignorable="d"
-        Title="AboutWindow" Height="450" Width="800">
-    <Grid>
-        
-    </Grid>
+        Title="О проекте" Height="450" Width="800">
+    <StackPanel Margin="24">
+        <TextBlock Text="Курсовой проект" FontSize="16" />
+        <TextBlock x:Name="TopicText"  FontSize="22" FontWeight="Bold" TextWrapping="Wrap"
+                   Margin="0,4,0,18" />
+        <TextBlock Text="Учебное заведение" FontSize="12" />
+        <TextBlock x:Name="CollegeText" TextWrapping="Wrap" Margin="0,2,0,10" />
+        <TextBlock Text="Студент" FontSize="12" />
+        <TextBlock x:Name="StudentText" FontSize="15" Margin="0,2,0,10" />
+        <TextBlock Text="Группа" FontSize="12" />
+        <TextBlock x:Name="GroupText" FontSize="15" Margin="0,2,0,10" />
+        <TextBlock Text="Год" FontSize="12" />
+        <TextBlock x:Name="YearText" FontSize="15" Margin="0,2,0,16" />
+        <TextBlock Text="Приложение для учебы: расписание, заметки, задачи и задания"
+                   TextWrapping="Wrap"  Margin="0,12,0,6" />
+        <TextBlock Text="Использованные шаблоны проектирования:" TextWrapping="Wrap" />
+
+        <Button Content="Закрыть" Width="110" Height="30"
+                HorizontalAlignment="Right" Margin="0,24,0,0"
+                IsCancel="True" />
+    </StackPanel>
 </Window>

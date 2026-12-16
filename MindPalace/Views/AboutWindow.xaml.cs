@@ -22,6 +22,11 @@ namespace MindPalace.Views
         public AboutWindow()
         {
             InitializeComponent();
+            TopicText.Text = AppInfo.Topic;
+            CollegeText.Text = AppInfo.College;
+            StudentText.Text = AppInfo.StudentName;
+            GroupText.Text = AppInfo.GroupName;
+            YearText.Text = AppInfo.Year;
         }
     }
 }

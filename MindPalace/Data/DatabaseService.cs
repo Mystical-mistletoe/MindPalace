@@ -21,12 +21,12 @@ namespace MindPalace.Data
             Directory.CreateDirectory(folder);
             DatabasePath = Path.Combine(folder, "mindpalace.db");
             _options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseSqlite()
+                .UseSqlite($"Data Source={DatabasePath}")
                 .Options;
 
         }
 
-        public void Init(object dbSeeder)
+        public void Init()
         {
             using var db = new AppDbContext(_options);
             db.Database.EnsureCreated();

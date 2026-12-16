@@ -25,9 +25,19 @@ namespace MindPalace.ViewModels
         private int _selectedTabIndex;
 
         /// <summary>
+        /// модель вкладки заметки
+        /// </summary>
+        public NoteViewModel Notes { get; }
+
+        /// <summary>
         /// модель вкладки предметы
         /// </summary>
         public SubjectViewModel Subjects { get; }
+
+        /// <summary>
+        /// модель вкладки звонки
+        /// </summary>
+        public BellViewModel Bells { get; }
 
         /// <summary>
         /// Конструктор без параметров — нужен XAML и редактору для DataContext
@@ -41,8 +51,12 @@ namespace MindPalace.ViewModels
         /// </summary>
         public MainViewModel(DatabaseService database)
         {
+            Notes = new NoteViewModel(database);
             Subjects = new SubjectViewModel(database);
+            Bells = new BellViewModel(database);
+            Notes.Changed += UpdateStatus;
             Subjects.Changed += UpdateStatus;
+            Bells.Changed += UpdateStatus;
             UpdateStatus();
         }
         ///// <summary>
@@ -57,13 +71,25 @@ namespace MindPalace.ViewModels
 
         private void UpdateStatus()
         {
-            StatusText = $"База готова. Предметов: {Subjects.Subjects.Count}";
+            StatusText = $"База готова. Предметов: {Subjects.Subjects.Count}, звонков: {Bells.Bells.Count}, заметок: {Notes.Notes.Count}";
         }
 
         [RelayCommand]
         private void ShowSubjects()
         {
             SelectedTabIndex = 4;
+        }
+
+        [RelayCommand]
+        private void ShowNotes()
+        {
+            SelectedTabIndex = 2;
+        }
+
+        [RelayCommand]
+        private void ShowBells()
+        {
+            SelectedTabIndex = 5;
         }
 
         [RelayCommand]

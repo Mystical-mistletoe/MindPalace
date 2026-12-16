@@ -21,6 +21,8 @@
             </MenuItem>
             <MenuItem Header="Разделы">
                 <MenuItem Header="Предметы" Command="{Binding ShowSubjectsCommand}"/>
+                <MenuItem Header="Звонки" Command="{Binding ShowBellsCommand}"/>
+                <MenuItem Header="Заметки" Command="{Binding ShowNotesCommand}"/>
             </MenuItem>
         </Menu>
 
@@ -40,7 +42,7 @@
             </TabItem>
 
             <TabItem Header="Заметки">
-                <Grid Margin="8" />
+                <views:NotesView DataContext="{Binding Notes}"/>
             </TabItem>
 
             <TabItem Header="Задачи">
@@ -52,7 +54,7 @@
             </TabItem>
 
             <TabItem Header="Звонки">
-                <Grid Margin="8" />
+                <views:BellsView DataContext="{Binding Bells}"/>
             </TabItem>
 
             <TabItem Header="Долги и ДЗ">

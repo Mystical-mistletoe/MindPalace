@@ -91,6 +91,104 @@ namespace MindPalace.Data
                 .ToList();
         }
 
+        /// <summary>
+        /// все звонки, отсортированные по номеру пары
+        /// </summary>
+        /// <returns></returns>
+        public List<BellSchedule> GetBells()
+        {
+            using var db = new AppDbContext(_options);
+
+            return db.BellSchedules
+                .OrderBy(bell => bell.PairNumber)
+                .ToList();
+        }
+        /// <summary>
+        /// добавление звонка в бд
+        /// </summary>
+        /// <param name="pairNumber"></param>
+        /// <param name="start"></param>
+        /// <param name="end"></param>
+        public void AddBell(int pairNumber, TimeSpan start, TimeSpan end)
+        {
+            using var db = new AppDbContext(_options);
+            db.BellSchedules.Add(new BellSchedule
+            {
+                PairNumber = pairNumber,
+                StartTime = start,
+                EndTime = end
+            });
+            db.SaveChanges();
+        }
+        /// <summary>
+        /// изменение уже существующего звонка
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pairNumber"></param>
+        /// <param name="start"></param>
+        /// <param name="end"></param>
+        public void UpdateBell(int id, int pairNumber, TimeSpan start, TimeSpan end)
+        {
+            using var db = new AppDbContext(_options);
+            var bell = db.BellSchedules.FirstOrDefault(item => item.Id == id);
+
+            if (bell == null)
+                return;
+            bell.PairNumber = pairNumber;
+            bell.StartTime = start;
+            bell.EndTime = end;
+
+            db.SaveChanges();
+        }
+
+        public void DeleteBell(int id)
+        {
+            using var db = new AppDbContext(_options);
+            var bell = db.BellSchedules.FirstOrDefault(item => item.Id == id);
+            if (bell is null)
+                return;
+            db.BellSchedules.Remove(bell);
+            db.SaveChanges();
+        }
+
+        public List<Note> GetNotes()
+        {
+            using var db = new AppDbContext(_options);
+            return db.Notes
+                .Where(note => !note.IsDeleted)
+                .OrderByDescending(note => note.CreatedAt)
+                .ToList();
+        }
+        public void AddNote(string title, string content)
+        {
+            using var db = new AppDbContext(_options);
+            db.Notes.Add(new Note
+            {
+                Title = title,
+                Content = content
+            });
+            db.SaveChanges();
+        }
+        public void UpdateNote(int id, string title, string content)
+        {
+            using var db = new AppDbContext(_options);
+            var note = db.Notes.FirstOrDefault(item => item.Id == id);
+            if (note is null)
+                return;
+
+            note.Title = title;
+            note.Content = content;
+            db.SaveChanges();
+        }
+        public void DeleteNote(int id)
+        {
+            using var db = new AppDbContext(_options);
+            var note = db.Notes.FirstOrDefault(item => item.Id == id);
+            if (note is null)
+                return;
+            note.SoftDelete(); // помечается удаленной и остается в базе
+            db.SaveChanges();
+        }
         public static DatabaseService CreateInitialized()
         {
             var database = new DatabaseService();

@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:MindPalace.ViewModels"
+        xmlns:views="clr-namespace:MindPalace.Views"
         xmlns:local="clr-namespace:MindPalace"
         mc:Ignorable="d"
         Title="Чертоги разума" Height="720" Width="1200">
@@ -18,6 +19,9 @@
             <MenuItem Header="Справка">
                 <MenuItem Header="О программе" Command="{Binding OpenAboutCommand}"/>
             </MenuItem>
+            <MenuItem Header="Разделы">
+                <MenuItem Header="Предметы" Command="{Binding ShowSubjectsCommand}"/>
+            </MenuItem>
         </Menu>
 
         <StatusBar DockPanel.Dock="Bottom">
@@ -26,7 +30,7 @@
             </StatusBarItem>
         </StatusBar>
 
-        <TabControl Margin="8">
+        <TabControl Margin="8" SelectedIndex="{Binding SelectedTabIndex}">
             <TabItem Header="Расписание">
                 <Grid Margin="8" />
             </TabItem>
@@ -44,7 +48,7 @@
             </TabItem>
 
             <TabItem Header="Предметы">
-                <Grid Margin="8" />
+                <views:SubjectsView DataContext="{Binding Subjects}"/>
             </TabItem>
 
             <TabItem Header="Звонки">

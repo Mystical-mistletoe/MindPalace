@@ -17,10 +17,23 @@ namespace MindPalace.ViewModels
         private readonly DatabaseService _database;
         [ObservableProperty]
         private string _statusText = "Работает";
+
+        /// <summary>
+        /// номер выбранной вкладки
+        /// </summary>
+        [ObservableProperty]
+        private int _selectedTabIndex;
+
+        /// <summary>
+        /// модель вкладки предметы
+        /// </summary>
+        public SubjectViewModel Subjects { get; }
+
         /// <summary>
         /// Конструктор без параметров — нужен XAML и редактору для DataContext
+        /// перенесен в сервис
         /// </summary>
-        public MainViewModel() : this(CreateDatabase())
+        public MainViewModel() : this(DatabaseService.CreateInitialized())
         {
         }
         /// <summary>
@@ -28,16 +41,29 @@ namespace MindPalace.ViewModels
         /// </summary>
         public MainViewModel(DatabaseService database)
         {
-            _database = database;
+            Subjects = new SubjectViewModel(database);
+            Subjects.Changed += UpdateStatus;
+            UpdateStatus();
         }
-        /// <summary>
-        /// Создает сервис базы и готовит ее для конструктора без параметров
-        /// </summary>
-        private static DatabaseService CreateDatabase()
+        ///// <summary>
+        ///// Создает сервис базы и готовит ее для конструктора без параметров
+        ///// </summary>
+        //private static DatabaseService CreateDatabase()
+        //{
+        //    var database = new DatabaseService();
+        //    database.Init();
+        //    return database;
+        //}
+
+        private void UpdateStatus()
         {
-            var database = new DatabaseService();
-            database.Init();
-            return database;
+            StatusText = $"База готова. Предметов: {Subjects.Subjects.Count}";
+        }
+
+        [RelayCommand]
+        private void ShowSubjects()
+        {
+            SelectedTabIndex = 4;
         }
 
         [RelayCommand]

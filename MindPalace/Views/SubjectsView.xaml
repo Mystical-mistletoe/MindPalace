@@ -1,0 +1,43 @@
+﻿<UserControl x:Class="MindPalace.Views.SubjectsView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:MindPalace.ViewModels"
+        mc:Ignorable="d">
+    <UserControl.DataContext>
+        <vm:SubjectViewModel/>
+    </UserControl.DataContext>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <DataGrid Grid.Column="0"
+                  ItemsSource="{Binding Subjects}"
+                  SelectedItem="{Binding SelectedSubject}"
+                  IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="Преподаватель" Binding="{Binding Teacher}" Width="*" />
+                <DataGridTextColumn Header="Экзамен" Binding="{Binding ExamTypeText}" Width="160" />
+            </DataGrid.Columns>
+        </DataGrid>
+        <StackPanel Grid.Column="1" Margin="12,0,0,0">
+            <TextBlock Text="Название" />
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBlock Text="Преподаватель" />
+            <TextBox Text="{Binding Teacher, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBlock Text="Тип экзамена" />
+            <ComboBox ItemsSource="{Binding ExamTypes}"
+                      DisplayMemberPath="Text"
+                      SelectedValuePath="Value"
+                      SelectedValue="{Binding ExamType}"/>
+            <Button Content="Добавить" Command="{Binding AddCommand}"/>
+            <Button Content="Сохранить" Command="{Binding SaveCommand}"/>
+            <Button Content="Удалить" Command="{Binding DeleteCommand}" />
+            <Button Content="Очистить" Command="{Binding ClearCommand}" />
+            <TextBlock Text="{Binding Message}"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

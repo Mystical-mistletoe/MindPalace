@@ -55,6 +55,11 @@ namespace MindPalace.ViewModels
         public BellViewModel Bells { get; }
 
         /// <summary>
+        /// модель вкладки долги и ДЗ
+        /// </summary>
+        public HomeworkViewModel Homeworks { get; }
+
+        /// <summary>
         /// Конструктор без параметров — нужен XAML и редактору для DataContext
         /// перенесен в сервис
         /// </summary>
@@ -73,11 +78,13 @@ namespace MindPalace.ViewModels
 
             Schedule = new ScheduleViewModel(database);
             Weeks = new WeekViewModel(database);
+            Homeworks = new HomeworkViewModel(database);
 
             Notes.Changed += UpdateStatus;
             Tasks.Changed += UpdateStatus;
             Subjects.Changed += UpdateStatus;
             Bells.Changed += UpdateStatus;
+            Homeworks.Changed += UpdateStatus;
 
             Bells.Changed += Schedule.Reload;
             Weeks.Changed += Schedule.Reload;
@@ -89,7 +96,8 @@ namespace MindPalace.ViewModels
             StatusText = $"Предметов: {Subjects.Subjects.Count}, " +
                 $"звонков: {Bells.Bells.Count}, " +
                 $"заметок: {Notes.Notes.Count}, " +
-                $"задач: {Tasks.Tasks.Count}";
+                $"задач: {Tasks.Tasks.Count}" +
+                $"работ: {Homeworks.Homeworks.Count}";
         }
         [RelayCommand]
         private void ShowSchedule()
@@ -125,6 +133,14 @@ namespace MindPalace.ViewModels
         {
             SelectedTabIndex = 5;
         }
+        /// <summary>
+        /// открывает вкладку долгов и домашних заданий
+        /// </summary>
+        [RelayCommand]
+        private void ShowHomeworks()
+        {
+            SelectedTabIndex = 6;
+        }
 
         [RelayCommand]
         private void OpenAbout()
@@ -142,14 +158,5 @@ namespace MindPalace.ViewModels
             //для закрытия 
             Application.Current.Shutdown();
         }
-
-
-        //public string StatusText
-        //{
-        //    get => _statusText;
-        //    set => SetProperty(ref _statusText, value);
-        //}
-        //public ICommand ExitCommand { get; }
-        //public ICommand OpenAboutCommand { get; }
     }
 }

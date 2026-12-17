@@ -431,6 +431,102 @@ namespace MindPalace.Data
             db.SaveChanges();
         }
 
+        /// <summary>
+        /// возвращает дз вместе с предметами:
+        /// сначала несданные, 
+        /// потом по сроку сдачи
+        /// </summary>
+        /// <returns></returns>
+        public List<Homework> GetHomeworks()
+        {
+            using var db = new AppDbContext(_options);
+            var list = db.Homeworks
+                .Include(homework => homework.Subject)
+                .ToList();
+
+            return list
+                .OrderBy(homework => homework.IsSub)
+                .ThenBy(homework => homework.PutDate)
+                .ToList();
+        }
+        /// <summary>
+        /// добавляет домашнее задание
+        /// </summary>
+        /// <param name="title"></param>
+        /// <param name="subjectId"></param>
+        /// <param name="startDate"></param>
+        /// <param name="putDate"></param>
+        /// <returns></returns>
+        public int AddHomework(string title, int subjectId, DateTime startDate, DateTime putDate)
+        {
+            using var db = new AppDbContext(_options);
+            var homework = new Homework
+            {
+                Title = title,
+                SubjectId = subjectId,
+                StartDate = startDate.Date,
+                PutDate = putDate.Date
+            };
+            db.Homeworks.Add(homework);
+            db.SaveChanges();
+            return homework.Id;
+        }
+        /// <summary>
+        /// изменяет название, предмет и даты дз
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="title"></param>
+        /// <param name="subjectId"></param>
+        /// <param name="startDate"></param>
+        /// <param name="putDate"></param>
+        public void UpdateHomework(int id, string title, int subjectId,
+            DateTime startDate, DateTime putDate)
+        {
+            using var db = new AppDbContext(_options);
+            var homework = db.Homeworks.FirstOrDefault(item => item.Id == id);
+            if (homework == null)
+                return;
+            homework.Title = title;
+            homework.SubjectId = subjectId;
+            homework.StartDate = startDate.Date;
+            homework.PutDate = putDate.Date;
+            db.SaveChanges();
+        }
+        /// <summary>
+        /// удаляет дз
+        /// </summary>
+        /// <param name="id"></param>
+        public void DeleteHomework(int id)
+        {
+            using var db = new AppDbContext(_options);
+            var homework = db.Homeworks.FirstOrDefault(item => item.Id == id);
+            if (homework == null)
+                return;
+            db.Homeworks.Remove(homework);
+            db.SaveChanges();
+        }
+        /// <summary>
+        /// поставить-снять отметку о сдаче работы
+        /// </summary>
+        /// <param name="id"></param>
+        public void ToggleHomeworkSubmitted(int id)
+        {
+            using var db = new AppDbContext(_options);
+            var homework = db.Homeworks.FirstOrDefault(item => item.Id == id);
+            if (homework == null)
+                return;
+            if (homework.IsSub)
+                homework.SubDate = null;
+            else
+                homework.MarkSub();
+            db.SaveChanges();
+        }
+
+
+
+
+
+
         public static DatabaseService CreateInitialized()
         {
             var database = new DatabaseService();

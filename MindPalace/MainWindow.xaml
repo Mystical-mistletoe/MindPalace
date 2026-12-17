@@ -20,9 +20,13 @@
                 <MenuItem Header="О программе" Command="{Binding OpenAboutCommand}"/>
             </MenuItem>
             <MenuItem Header="Разделы">
+                <MenuItem Header="Расписание" Command="{Binding ShowScheduleCommand}"/>
+                <MenuItem Header="Заполнить неделю" Command="{Binding ShowWeeksCommand}"/>
+                <MenuItem Header="Заметки" Command="{Binding ShowNotesCommand}"/>
+                <MenuItem Header="Задачи" Command="{Binding ShowTasksCommand}"/>
                 <MenuItem Header="Предметы" Command="{Binding ShowSubjectsCommand}"/>
                 <MenuItem Header="Звонки" Command="{Binding ShowBellsCommand}"/>
-                <MenuItem Header="Заметки" Command="{Binding ShowNotesCommand}"/>
+                <MenuItem Header="Долги и ДЗ" Command="{Binding ShowHomeworksCommand}"/>
             </MenuItem>
         </Menu>
 
@@ -58,7 +62,7 @@
             </TabItem>
 
             <TabItem Header="Долги и ДЗ">
-                <Grid Margin="8" />
+                <views:HomeworksView DataContext="{Binding Homeworks}" />
             </TabItem>
         </TabControl>
     </DockPanel>

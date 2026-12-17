@@ -15,4 +15,12 @@ namespace MindPalace.ViewModels
         public DayOfWeek Value { get; set; }
         public string Text { get; set; } = string.Empty;
     }
+    /// <summary>
+    /// День недели или "Все дни" для звонков
+    /// </summary>
+    public class DayOption
+    {
+        public DayOfWeek? Value { get; set; }
+        public string Text { get; set; } = string.Empty;
+    }
 }

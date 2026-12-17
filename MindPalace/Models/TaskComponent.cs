@@ -50,7 +50,7 @@ namespace MindPalace.Models
 
         public bool IsValid()
         {
-            return !string.IsNullOrEmpty(Title);
+            return !string.IsNullOrWhiteSpace(Title);
         }
 
         public void Toggle()

@@ -5,6 +5,7 @@ using MindPalace.Models;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,7 +17,20 @@ namespace MindPalace.ViewModels
         private readonly DatabaseService _database;
         public ObservableCollection<BellSchedule> Bells { get; } = new();
 
-
+        /// <summary>
+        /// варианты дня: все дни или конкретный день недели
+        /// </summary>
+        public List<DayOption> Days { get; } = new()
+        {
+            new DayOption { Value = null, Text = "Все дни" },
+            new DayOption { Value = DayOfWeek.Monday, Text = "Понедельник" },
+            new DayOption { Value = DayOfWeek.Tuesday, Text = "Вторник" },
+            new DayOption { Value = DayOfWeek.Wednesday, Text = "Среда" },
+            new DayOption { Value = DayOfWeek.Thursday, Text = "Четверг" },
+            new DayOption { Value = DayOfWeek.Friday, Text = "Пятница" },
+            new DayOption { Value = DayOfWeek.Saturday, Text = "Суббота" },
+            new DayOption { Value = DayOfWeek.Sunday, Text = "Воскресенье" }
+        };
 
         [ObservableProperty]
         private BellSchedule? _selectedBell;
@@ -27,7 +41,11 @@ namespace MindPalace.ViewModels
 
         [ObservableProperty]
         private string _endTimeText = string.Empty;
-
+        /// <summary>
+        /// выбранный день недели
+        /// </summary>
+        [ObservableProperty]
+        private DayOption? _selectedDay;
         [ObservableProperty]
         private string _message = string.Empty;
 
@@ -40,10 +58,13 @@ namespace MindPalace.ViewModels
         public BellViewModel(DatabaseService database)
         {
             _database = database;
+            SelectedDay = Days[0];
             LoadBells();
         }
 
-
+        /// <summary>
+        /// загружает звонки из бд
+        /// </summary>
         private void LoadBells()
         {
             Bells.Clear();
@@ -60,15 +81,16 @@ namespace MindPalace.ViewModels
             PairNumberText = value.PairNumber.ToString();
             StartTimeText = value.StartText;
             EndTimeText = value.EndText;
+            SelectedDay = Days.FirstOrDefault(day => day.Value == value.DayOfWeek) ?? Days[0];
             Message = string.Empty;
         }
 
         [RelayCommand]
         private void Add()
         {
-            if (!CheckFields(out int pairNumber, out TimeSpan start, out TimeSpan end))
+            if (!CheckFields(out decimal pairNumber, out TimeSpan start, out TimeSpan end))
                 return;
-            _database.AddBell(pairNumber, start, end);
+            _database.AddBell(pairNumber, start, end, SelectedDay?.Value);
             LoadBells();
             Clear();
             Message = "Звонок добавлен";
@@ -82,12 +104,12 @@ namespace MindPalace.ViewModels
                 Message = "Выберите звонок в таблице";
                 return;
             }
-            if (!CheckFields(out int pairNumber, out TimeSpan start, out TimeSpan end))
+            if (!CheckFields(out decimal pairNumber, out TimeSpan start, out TimeSpan end))
                 return;
 
-                int id = SelectedBell.Id;
+            int id = SelectedBell.Id;
 
-            _database.UpdateBell(id, pairNumber, start, end);
+            _database.UpdateBell(id, pairNumber, start, end, SelectedDay?.Value);
             LoadBells();
 
             SelectedBell = Bells.FirstOrDefault(bell => bell.Id == id);
@@ -119,15 +141,17 @@ namespace MindPalace.ViewModels
             Message = string.Empty;
         }
 
-        private bool CheckFields(out int pairNumber, out TimeSpan start, out TimeSpan end)
+        private bool CheckFields(out decimal pairNumber, out TimeSpan start, out TimeSpan end)
         {
             pairNumber = 0;
             start = TimeSpan.Zero;
             end = TimeSpan.Zero;
 
-            if (!int.TryParse(PairNumberText, out pairNumber) || pairNumber <= 0)
+            string pairText = (PairNumberText ?? string.Empty).Replace(',', '.').Trim();
+            if (!decimal.TryParse(pairText, NumberStyles.Number,
+                    CultureInfo.InvariantCulture, out pairNumber) || pairNumber <= 0)
             {
-                Message = "Номер пары должен быть числом и больше нуля";
+                Message = "Введите номер пары, например 4 или 3,5";
                 return false;
             }
 

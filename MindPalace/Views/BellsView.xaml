@@ -6,12 +6,12 @@
              xmlns:vm="clr-namespace:MindPalace.ViewModels"
              d:DataContext="{d:DesignInstance vm:BellViewModel}"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="600" d:DesignWidth="800">
 
     <Grid Margin="8">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="2*" />
+            <ColumnDefinition Width="300" />
         </Grid.ColumnDefinitions>
         <DataGrid Grid.Column="0"
                   ItemsSource="{Binding Bells}"
@@ -20,14 +20,17 @@
                   IsReadOnly="True"
                   SelectionMode="Single">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Пара" Binding="{Binding PairNumber}" Width="80" />
+                <DataGridTextColumn Header="Пара" Binding="{Binding PairText}" Width="80" />
                 <DataGridTextColumn Header="Начало" Binding="{Binding StartText}" Width="100" />
                 <DataGridTextColumn Header="Конец" Binding="{Binding EndText}" Width="100" />
                 <DataGridTextColumn Header="День" Binding="{Binding DayText}" Width="*" />
             </DataGrid.Columns>
         </DataGrid>
         <StackPanel Grid.Column="1" Margin="12,0,0,0">
-            <TextBlock Text="Номер пары" />
+            <TextBlock Text="День"/>
+            <ComboBox ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}"
+                DisplayMemberPath="Text"/>
+            <TextBlock Text="Номер пары (например, 4 или 3,5)" />
             <TextBox Text="{Binding PairNumberText, UpdateSourceTrigger=PropertyChanged}"/>
             <TextBlock Text="Начало" />
             <TextBox Text="{Binding StartTimeText, UpdateSourceTrigger=PropertyChanged}"/>

@@ -18,9 +18,9 @@ namespace MindPalace.ViewModels
         /// </summary>
         public string DayText { get; }
         /// <summary>
-        /// Номер пары
+        /// подпись пары: номер или "3–4"
         /// </summary>
-        public int PairNumber { get; }
+        public string PairText { get; }
         /// <summary>
         /// Время пары по звонкам
         /// </summary>
@@ -39,11 +39,11 @@ namespace MindPalace.ViewModels
         /// <summary>
         /// создание строки расписания
         /// </summary>
-        private ScheduleRow(string dayText, int pairNumber, string timeText,
+        private ScheduleRow(string dayText, string pairText, string timeText,
             string subjectName, string teacher, string room)
         {
             DayText = dayText;
-            PairNumber = pairNumber;
+            PairText = pairText;
             TimeText = timeText;
             SubjectName = subjectName;
             Teacher = teacher;
@@ -64,7 +64,7 @@ namespace MindPalace.ViewModels
                     b.PairNumber == item.PairNumber && b.DayOfWeek == null);
             string timeText = bell == null ? "-" : bell.GetTimeString();
             string teacher = item.Subject?.Teacher ?? string.Empty;
-            return new ScheduleRow(dayText, item.PairNumber, timeText,
+            return new ScheduleRow(dayText, item.PairText, timeText,
                 item.SubjectName, teacher, item.Room);
         }
     }

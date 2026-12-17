@@ -13,12 +13,14 @@ namespace MindPalace.Models
     public class BellSchedule
     {
         public int Id { get; set; }
-        public int PairNumber { get; set; }
+        public decimal PairNumber { get; set; }
         public TimeSpan StartTime { get; set; }
         public TimeSpan EndTime { get; set; }
         public DayOfWeek? DayOfWeek { get; set; }
         public string DayText => DayOfWeek is null ? "Все дни" : DayNames.Get(DayOfWeek.Value);
-
+        public string PairText => PairNumber == decimal.Truncate(PairNumber)
+            ? ((int)PairNumber).ToString()
+            : $"{Math.Floor(PairNumber)}–{Math.Ceiling(PairNumber)}";
         public string StartText => StartTime.ToString(@"hh\:mm");
         public string EndText => EndTime.ToString(@"hh\:mm");
 

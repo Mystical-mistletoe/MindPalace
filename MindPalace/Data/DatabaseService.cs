@@ -98,25 +98,26 @@ namespace MindPalace.Data
         public List<BellSchedule> GetBells()
         {
             using var db = new AppDbContext(_options);
-
-            return db.BellSchedules
-                .OrderBy(bell => bell.PairNumber)
+            var bells = db.BellSchedules.ToList();
+            return bells
+                .OrderBy(bell => bell.DayOfWeek == null ? 0 : 1)
+                .ThenBy(bell => bell.DayOfWeek)
+                .ThenBy(bell => bell.PairNumber)
                 .ToList();
         }
         /// <summary>
         /// добавление звонка в бд
         /// </summary>
         /// <param name="pairNumber"></param>
-        /// <param name="start"></param>
-        /// <param name="end"></param>
-        public void AddBell(int pairNumber, TimeSpan start, TimeSpan end)
+        public void AddBell(decimal pairNumber, TimeSpan start, TimeSpan end, DayOfWeek? day = null)
         {
             using var db = new AppDbContext(_options);
             db.BellSchedules.Add(new BellSchedule
             {
                 PairNumber = pairNumber,
                 StartTime = start,
-                EndTime = end
+                EndTime = end,
+                DayOfWeek = day
             });
             db.SaveChanges();
         }
@@ -127,7 +128,7 @@ namespace MindPalace.Data
         /// <param name="pairNumber"></param>
         /// <param name="start"></param>
         /// <param name="end"></param>
-        public void UpdateBell(int id, int pairNumber, TimeSpan start, TimeSpan end)
+        public void UpdateBell(int id, decimal pairNumber, TimeSpan start, TimeSpan end, DayOfWeek? day = null)
         {
             using var db = new AppDbContext(_options);
             var bell = db.BellSchedules.FirstOrDefault(item => item.Id == id);
@@ -137,6 +138,7 @@ namespace MindPalace.Data
             bell.PairNumber = pairNumber;
             bell.StartTime = start;
             bell.EndTime = end;
+            bell.DayOfWeek = day;
 
             db.SaveChanges();
         }
@@ -383,7 +385,7 @@ namespace MindPalace.Data
         /// <summary>
         /// добавляет пару в расписание недели
         /// </summary>
-        public int AddScheduleItem(int weekId, int subjectId, DayOfWeek day, int pairNumber, string room)
+        public int AddScheduleItem(int weekId, int subjectId, DayOfWeek day, decimal pairNumber, string room)
         {
             using var db = new AppDbContext(_options);
             var item = new ScheduleItem
@@ -403,7 +405,7 @@ namespace MindPalace.Data
         /// <summary>
         /// изменяет пару в расписании
         /// </summary>
-        public void UpdateScheduleItem(int id, int subjectId, DayOfWeek day, int pairNumber, string room)
+        public void UpdateScheduleItem(int id, int subjectId, DayOfWeek day, decimal pairNumber, string room)
         {
             using var db = new AppDbContext(_options);
             var item = db.ScheduleItems.FirstOrDefault(row => row.Id == id);

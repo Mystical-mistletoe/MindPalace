@@ -96,7 +96,7 @@ namespace MindPalace.ViewModels
             StatusText = $"Предметов: {Subjects.Subjects.Count}, " +
                 $"звонков: {Bells.Bells.Count}, " +
                 $"заметок: {Notes.Notes.Count}, " +
-                $"задач: {Tasks.Tasks.Count} " +
+                $"задач: {Tasks.Tasks.Count}, " +
                 $"работ: {Homeworks.Homeworks.Count}";
         }
         [RelayCommand]

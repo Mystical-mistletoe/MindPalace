@@ -5,6 +5,7 @@ using MindPalace.Models;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -188,7 +189,7 @@ namespace MindPalace.ViewModels
             if (value == null)
                 return;
             SelectedDay = Days.FirstOrDefault(day => day.Value == value.DayOfWeek);
-            PairNumberText = value.PairNumber.ToString();
+            PairNumberText = value.PairNumber.ToString("0.##", CultureInfo.CurrentCulture);
             SelectedSubject = Subjects.FirstOrDefault(subject => subject.Id == value.SubjectId);
             Room = value.Room;
             Message = string.Empty;
@@ -202,7 +203,7 @@ namespace MindPalace.ViewModels
             SelectedItem = Items.FirstOrDefault(item => item.Id == id);
         }
 
-        private bool CheckPairFields(out DayOfWeek day, out int pairNumber, out int subjectId, out string room)
+        private bool CheckPairFields(out DayOfWeek day, out decimal pairNumber, out int subjectId, out string room)
         {
             day = DayOfWeek.Monday;
             pairNumber = 0;
@@ -215,11 +216,14 @@ namespace MindPalace.ViewModels
             }
             day = SelectedDay.Value;
 
-            if (!int.TryParse(PairNumberText, out pairNumber) || pairNumber <= 0)
+            string pairText = (PairNumberText ?? string.Empty).Replace(',', '.').Trim();
+            if (!decimal.TryParse(pairText, NumberStyles.Number,
+                    CultureInfo.InvariantCulture, out pairNumber) || pairNumber <= 0)
             {
-                Message = "Номер пары должен быть числом больше нуля";
+                Message = "Введите номер пары, например 4 или 3,5";
                 return false;
             }
+
 
             if (SelectedSubject == null)
             {
@@ -297,7 +301,7 @@ namespace MindPalace.ViewModels
                 Message = "Сначала выберите или добавьте неделю";
                 return;
             }
-            if (!CheckPairFields(out DayOfWeek day, out int pairNumber, out int subjectId, out string room))
+            if (!CheckPairFields(out DayOfWeek day, out decimal pairNumber, out int subjectId, out string room))
                 return;
 
             if (Items.Any(item => item.DayOfWeek == day && item.PairNumber == pairNumber))
@@ -327,7 +331,7 @@ namespace MindPalace.ViewModels
                 Message = "Выберите пару в таблице";
                 return;
             }
-            if (!CheckPairFields(out DayOfWeek day, out int pairNumber, out int subjectId, out string room))
+            if (!CheckPairFields(out DayOfWeek day, out decimal pairNumber, out int subjectId, out string room))
                 return;
             int id = SelectedItem.Id;
             if (Items.Any(item => item.Id != id && item.DayOfWeek == day && item.PairNumber == pairNumber))

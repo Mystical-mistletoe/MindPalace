@@ -21,13 +21,20 @@ namespace MindPalace.Models
         /// </summary>
         public DayOfWeek DayOfWeek { get; set; }
         /// <summary>
-        /// номер пары в дне
+        /// номер пары в дне; дробное значение задает положение между парами:
+        /// 3,5 - между 3 и 4, 0,5 - перед 1, 4,5 - после 4
         /// </summary>
-        public int PairNumber { get; set; }
+        public decimal PairNumber { get; set; }
         /// <summary>
         /// номер аудитории
         /// </summary>
         public string Room { get; set; } = string.Empty;
+        /// <summary>
+        /// подпись пары в таблице: "4" или "3–4"
+        /// </summary>
+        public string PairText => PairNumber == decimal.Truncate(PairNumber)
+            ? ((int)PairNumber).ToString()
+            : $"{Math.Floor(PairNumber)}–{Math.Ceiling(PairNumber)}";
         /// <summary>
         /// вычисляет календарную дату пары
         /// </summary>

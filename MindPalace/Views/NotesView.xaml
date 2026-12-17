@@ -10,8 +10,8 @@
 
     <Grid Margin="8">
         <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*" />
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="360" />
         </Grid.ColumnDefinitions>
         <DataGrid Grid.Column="0"
                   ItemsSource="{Binding Notes}"

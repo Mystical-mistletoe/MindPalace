@@ -6,7 +6,7 @@
              xmlns:vm="clr-namespace:MindPalace.ViewModels"
              d:DataContext="{d:DesignInstance vm:WeekViewModel}"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="600" d:DesignWidth="800">
 
     <Grid Margin="8">
         <Grid.ColumnDefinitions>
@@ -21,7 +21,7 @@
                   SelectionMode="Single">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="День" Binding="{Binding DayText}" Width="150" />
-                <DataGridTextColumn Header="Пара" Binding="{Binding PairNumber}" Width="70" />
+                <DataGridTextColumn Header="Пара" Binding="{Binding PairText}" Width="70" />
                 <DataGridTextColumn Header="Предмет" Binding="{Binding SubjectName}" Width="*" />
                 <DataGridTextColumn Header="Аудитория" Binding="{Binding Room}" Width="110" />
             </DataGrid.Columns>

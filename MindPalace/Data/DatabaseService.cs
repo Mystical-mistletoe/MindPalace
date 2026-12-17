@@ -189,6 +189,248 @@ namespace MindPalace.Data
             note.SoftDelete(); // помечается удаленной и остается в базе
             db.SaveChanges();
         }
+
+
+        /// <summary>
+        /// возвращает дерево задач
+        /// </summary>
+        /// <returns></returns>
+        public List<TaskComponent> GetTaskTree()
+        {
+            using var db = new AppDbContext(_options);
+            var all = db.TaskComponents
+                .AsNoTracking()
+                .OrderBy(task => task.Title)
+                .ToList();
+
+            foreach (var task in all)
+                task.Children.Clear();
+            var byId = all.ToDictionary(task => task.Id);
+            var roots = new List<TaskComponent>();
+
+            foreach (var task in all)
+            {
+                if (task.ParentId is int parentId && byId.TryGetValue(parentId, out var parent))
+                    parent.Children.Add(task);
+                else
+                    roots.Add(task);
+            }
+            return roots;
+        }
+        /// <summary>
+        /// добавляет новую задачу
+        /// </summary>
+        /// <param name="title"></param>
+        /// <param name="deadline"></param>
+        /// <param name="subjectId"></param>
+        /// <returns></returns>
+        public int AddTask(string title, DateTime deadline, int? subjectId)
+        {
+            using var db = new AppDbContext(_options);
+            var task = new TaskItem
+            {
+                Title = title,
+                Deadline = deadline,
+                SubjectId = subjectId
+            };
+            db.TaskComponents.Add(task);
+            db.SaveChanges();
+            return task.Id;
+        }
+
+        /// <summary>
+        /// добавляет подзадачу
+        /// </summary>
+        /// <param name="parentId"></param>
+        /// <param name="title"></param>
+        /// <returns></returns>
+        public int AddSubtask(int parentId, string title)
+        {
+            using var db = new AppDbContext(_options);
+            var subtask = new Subtask
+            {
+                Title = title,
+                ParentId = parentId
+            };
+            db.TaskComponents.Add(subtask);
+            db.SaveChanges();
+            return subtask.Id;
+        }
+
+
+        /// <summary>
+        /// изменяет название задачи и ее срок (срок есть только у обычной задачи)
+        /// </summary>
+        public void UpdateTask(int id, string title, DateTime deadline)
+        {
+            using var db = new AppDbContext(_options);
+            var task = db.TaskComponents.FirstOrDefault(item => item.Id == id);
+            if (task == null)
+                return;
+            task.Title = title;
+            if (task is TaskItem taskItem)
+                taskItem.Deadline = deadline;
+            db.SaveChanges();
+        }
+
+
+
+        /// <summary>
+        /// переключает отметку выполнено у задачи или подзадачи
+        /// </summary>
+        public void ToggleTask(int id)
+        {
+            using var db = new AppDbContext(_options);
+            var task = db.TaskComponents.FirstOrDefault(item => item.Id == id);
+            if (task == null)
+                return;
+            task.Toggle();
+
+            if (task is TaskItem taskItem)
+                taskItem.Status = taskItem.IsCompleted ? 
+                    TaskState.Done : TaskState.InProgress;
+            db.SaveChanges();
+        }
+
+        /// <summary>
+        /// удаляет задачу вместе со всеми вложенными подзадачами
+        /// </summary>
+        public void DeleteTask(int id)
+        {
+            using var db = new AppDbContext(_options);
+            var all = db.TaskComponents.ToList();
+            var toDelete = new List<TaskComponent>();
+            CollectTaskWithChildren(all, id, toDelete);
+            db.TaskComponents.RemoveRange(toDelete);
+            db.SaveChanges();
+        }
+
+        /// <summary>
+        /// собирает элемент и всех его потомков: сначала дети, потом сам элемент
+        /// </summary>
+        private static void CollectTaskWithChildren(List<TaskComponent> all, int id, List<TaskComponent> result)
+        {
+            foreach (var child in all.Where(item => item.ParentId == id))
+                CollectTaskWithChildren(all, child.Id, result);
+
+            var task = all.FirstOrDefault(item => item.Id == id);
+            if (task != null)
+                result.Add(task);
+        }
+
+
+
+        /// <summary>
+        /// возвращает все учебные недели по порядку номеров
+        /// </summary>
+        public List<Week> GetWeeks()
+        {
+            using var db = new AppDbContext(_options);
+            return db.Weeks
+                .OrderBy(week => week.Number)
+                .ToList();
+        }
+
+        /// <summary>
+        /// возвращает пары выбранной недели: с понедельника, по номерам пар
+        /// </summary>
+        public List<ScheduleItem> GetScheduleItems(int weekId)
+        {
+            using var db = new AppDbContext(_options);
+            var items = db.ScheduleItems
+                .Include(item => item.Subject)
+                .Where(item => item.WeekId == weekId)
+                .ToList();
+            return items
+                .OrderBy(item => ((int)item.DayOfWeek + 6) % 7)
+                .ThenBy(item => item.PairNumber)
+                .ToList();
+        }
+
+
+
+        /// <summary>
+        /// добавляет неделю
+        /// </summary>
+        public int AddWeek(int number, DateTime startDate)
+        {
+            using var db = new AppDbContext(_options);
+            var week = new Week
+            {
+                Number = number,
+                StartDate = startDate.Date
+            };
+            db.Weeks.Add(week);
+            db.SaveChanges();
+            return week.Id;
+        }
+
+
+        /// <summary>
+        /// удаляет неделю вместе со всеми ее парами
+        /// </summary>
+        public void DeleteWeek(int id)
+        {
+            using var db = new AppDbContext(_options);
+            var week = db.Weeks.FirstOrDefault(item => item.Id == id);
+
+            if (week == null)
+                return;
+            db.Weeks.Remove(week);
+            db.SaveChanges();
+        }
+
+        /// <summary>
+        /// добавляет пару в расписание недели
+        /// </summary>
+        public int AddScheduleItem(int weekId, int subjectId, DayOfWeek day, int pairNumber, string room)
+        {
+            using var db = new AppDbContext(_options);
+            var item = new ScheduleItem
+            {
+                WeekId = weekId,
+                SubjectId = subjectId,
+                DayOfWeek = day,
+                PairNumber = pairNumber,
+                Room = room
+            };
+
+            db.ScheduleItems.Add(item);
+            db.SaveChanges();
+            return item.Id;
+        }
+
+        /// <summary>
+        /// изменяет пару в расписании
+        /// </summary>
+        public void UpdateScheduleItem(int id, int subjectId, DayOfWeek day, int pairNumber, string room)
+        {
+            using var db = new AppDbContext(_options);
+            var item = db.ScheduleItems.FirstOrDefault(row => row.Id == id);
+            if (item == null)
+                return;
+            item.SubjectId = subjectId;
+            item.DayOfWeek = day;
+            item.PairNumber = pairNumber;
+            item.Room = room;
+
+            db.SaveChanges();
+        }
+
+        /// <summary>
+        /// удаляет пару из расписания
+        /// </summary>
+        public void DeleteScheduleItem(int id)
+        {
+            using var db = new AppDbContext(_options);
+
+            var item = db.ScheduleItems.FirstOrDefault(row => row.Id == id);
+            if (item == null)
+                return;
+            db.ScheduleItems.Remove(item);
+            db.SaveChanges();
+        }
+
         public static DatabaseService CreateInitialized()
         {
             var database = new DatabaseService();

@@ -83,6 +83,16 @@ public class AppDbContext : DbContext
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
+        mb.Entity<TaskComponent>(e =>
+        {
+            e.HasKey(t => t.Id);
+            e.Property(t => t.Title).HasMaxLength(200).IsRequired();
+            e.HasOne(t => t.Parent)
+                .WithMany(t => t.Children)
+                .HasForeignKey(t => t.ParentId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
         mb.Entity<TaskItem>(e =>
         {
             e.HasOne(t => t.Subject)
@@ -90,6 +100,8 @@ public class AppDbContext : DbContext
                 .HasForeignKey(t => t.SubjectId)
                 .OnDelete(DeleteBehavior.SetNull);
         });
+
+        mb.Entity<Subtask>();
 
         mb.Entity<Homework>(e =>
         {

@@ -34,11 +34,11 @@
 
         <TabControl Margin="8" SelectedIndex="{Binding SelectedTabIndex}">
             <TabItem Header="Расписание">
-                <Grid Margin="8" />
+                <views:ScheduleView DataContext="{Binding Schedule}"/>
             </TabItem>
 
             <TabItem Header="Заполнить неделю">
-                <Grid Margin="8" />
+                <views:WeekView DataContext="{Binding Weeks}"/>
             </TabItem>
 
             <TabItem Header="Заметки">
@@ -46,7 +46,7 @@
             </TabItem>
 
             <TabItem Header="Задачи">
-                <Grid Margin="8" />
+                <views:TasksView DataContext="{Binding Tasks}"/>
             </TabItem>
 
             <TabItem Header="Предметы">

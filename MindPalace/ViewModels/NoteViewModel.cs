@@ -35,7 +35,6 @@ namespace MindPalace.ViewModels
         public NoteViewModel() : this(DatabaseService.CreateInitialized())
         {
         }
->
         public NoteViewModel(DatabaseService database)
         {
             _database = database;

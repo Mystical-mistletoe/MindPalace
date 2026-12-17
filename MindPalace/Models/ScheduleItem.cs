@@ -36,6 +36,14 @@ namespace MindPalace.Models
         { 
             return Week is null ? DateTime.Today : Week.GetDate(DayOfWeek); 
         }
+        /// <summary>
+        /// название дня недели для таблицы
+        /// </summary>
+        public string DayText => DayNames.Get(DayOfWeek);
 
+        /// <summary>
+        /// название предмета для таблицы
+        /// </summary>
+        public string SubjectName => Subject?.Name ?? string.Empty;
     }
 }

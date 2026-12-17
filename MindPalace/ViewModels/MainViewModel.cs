@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MindPalace.Data;
+using MindPalace.Models;
 using MindPalace.Services;
 using MindPalace.Views;
 using System.Windows;
@@ -14,7 +15,7 @@ namespace MindPalace.ViewModels
     /// </summary>
     public partial class MainViewModel : ObservableObject
     {
-        private readonly DatabaseService _database;
+
         [ObservableProperty]
         private string _statusText = "Работает";
 
@@ -25,9 +26,23 @@ namespace MindPalace.ViewModels
         private int _selectedTabIndex;
 
         /// <summary>
+        /// модель вкладки расписание
+        /// </summary>
+        public ScheduleViewModel Schedule { get; }
+
+        /// <summary>
+        /// модель вкладки заполнить неделю
+        /// </summary>
+        public WeekViewModel Weeks { get; }
+
+        /// <summary>
         /// модель вкладки заметки
         /// </summary>
         public NoteViewModel Notes { get; }
+        /// <summary>
+        /// модель вкладки задачи
+        /// </summary>
+        public TaskViewModel Tasks { get; }
 
         /// <summary>
         /// модель вкладки предметы
@@ -53,37 +68,56 @@ namespace MindPalace.ViewModels
         {
             Notes = new NoteViewModel(database);
             Subjects = new SubjectViewModel(database);
+            Tasks = new TaskViewModel(database);
             Bells = new BellViewModel(database);
+
+            Schedule = new ScheduleViewModel(database);
+            Weeks = new WeekViewModel(database);
+
             Notes.Changed += UpdateStatus;
+            Tasks.Changed += UpdateStatus;
             Subjects.Changed += UpdateStatus;
             Bells.Changed += UpdateStatus;
+
+            Bells.Changed += Schedule.Reload;
+            Weeks.Changed += Schedule.Reload;
             UpdateStatus();
         }
-        ///// <summary>
-        ///// Создает сервис базы и готовит ее для конструктора без параметров
-        ///// </summary>
-        //private static DatabaseService CreateDatabase()
-        //{
-        //    var database = new DatabaseService();
-        //    database.Init();
-        //    return database;
-        //}
 
         private void UpdateStatus()
         {
-            StatusText = $"База готова. Предметов: {Subjects.Subjects.Count}, звонков: {Bells.Bells.Count}, заметок: {Notes.Notes.Count}";
+            StatusText = $"Предметов: {Subjects.Subjects.Count}, " +
+                $"звонков: {Bells.Bells.Count}, " +
+                $"заметок: {Notes.Notes.Count}, " +
+                $"задач: {Tasks.Tasks.Count}";
         }
-
         [RelayCommand]
-        private void ShowSubjects()
+        private void ShowSchedule()
         {
-            SelectedTabIndex = 4;
+            SelectedTabIndex = 0;
+        }
+        [RelayCommand]
+        private void ShowWeeks()
+        {
+            SelectedTabIndex = 1;
         }
 
         [RelayCommand]
         private void ShowNotes()
         {
             SelectedTabIndex = 2;
+        }
+
+        [RelayCommand]
+        private void ShowTasks()
+        {
+            SelectedTabIndex = 3;
+        }
+
+        [RelayCommand]
+        private void ShowSubjects()
+        {
+            SelectedTabIndex = 4;
         }
 
         [RelayCommand]

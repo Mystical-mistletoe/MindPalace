@@ -4,10 +4,8 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:MindPalace.ViewModels"
+        d:DataContext="{d:DesignInstance vm:SubjectViewModel}"
         mc:Ignorable="d">
-    <UserControl.DataContext>
-        <vm:SubjectViewModel/>
-    </UserControl.DataContext>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />

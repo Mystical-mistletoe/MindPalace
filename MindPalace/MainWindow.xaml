@@ -6,11 +6,9 @@
         xmlns:vm="clr-namespace:MindPalace.ViewModels"
         xmlns:views="clr-namespace:MindPalace.Views"
         xmlns:local="clr-namespace:MindPalace"
+        d:DataContext="{d:DesignInstance vm:MainViewModel}"
         mc:Ignorable="d"
         Title="Чертоги разума" Height="720" Width="1200">
-    <Window.DataContext>
-        <vm:MainViewModel/>
-    </Window.DataContext>
     <DockPanel>
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="Файл">

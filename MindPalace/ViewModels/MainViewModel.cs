@@ -88,6 +88,8 @@ namespace MindPalace.ViewModels
 
             Bells.Changed += Schedule.Reload;
             Weeks.Changed += Schedule.Reload;
+            Schedule.WeeksChanged += () => 
+                Weeks.RefreshWeeks(Schedule.SelectedWeek?.Id);
             UpdateStatus();
         }
 

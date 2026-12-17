@@ -6,42 +6,49 @@
              xmlns:vm="clr-namespace:MindPalace.ViewModels"
              d:DataContext="{d:DesignInstance vm:BellViewModel}"
              mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="800">
+             d:DesignHeight="600" d:DesignWidth="900">
 
     <Grid Margin="8">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="2*" />
-            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="370" />
         </Grid.ColumnDefinitions>
-        <DataGrid Grid.Column="0"
-                  ItemsSource="{Binding Bells}"
-                  SelectedItem="{Binding SelectedBell}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  SelectionMode="Single">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Пара" Binding="{Binding PairText}" Width="80" />
-                <DataGridTextColumn Header="Начало" Binding="{Binding StartText}" Width="100" />
-                <DataGridTextColumn Header="Конец" Binding="{Binding EndText}" Width="100" />
-                <DataGridTextColumn Header="День" Binding="{Binding DayText}" Width="*" />
-            </DataGrid.Columns>
-        </DataGrid>
-        <StackPanel Grid.Column="1" Margin="12,0,0,0">
-            <TextBlock Text="День"/>
-            <ComboBox ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}"
-                DisplayMemberPath="Text"/>
-            <TextBlock Text="Номер пары (например, 4 или 3,5)" />
-            <TextBox Text="{Binding PairNumberText, UpdateSourceTrigger=PropertyChanged}"/>
-            <TextBlock Text="Начало" />
-            <TextBox Text="{Binding StartTimeText, UpdateSourceTrigger=PropertyChanged}"/>
-
-            <TextBlock Text="Конец" />
-            <TextBox Text="{Binding EndTimeText, UpdateSourceTrigger=PropertyChanged}"/>
-            <Button Content="Добавить" Command="{Binding AddCommand}"/>
-            <Button Content="Сохранить" Command="{Binding SaveCommand}"/>
-            <Button Content="Удалить" Command="{Binding DeleteCommand}"/>
-            <Button Content="Очистить" Command="{Binding ClearCommand}"/>
-            <TextBlock Text="{Binding Message}"/>
-        </StackPanel>
+        <DockPanel Grid.Column="0" Margin="0,0,12,0">
+            <TextBlock DockPanel.Dock="Top"
+                       Text="Общий звонок действует на все дни. Звонок для конкретного дня заменяет общий для этого дня и номера пары"/>
+            <DataGrid ItemsSource="{Binding Bells}"
+                      SelectedItem="{Binding SelectedBell}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Пара" Binding="{Binding PairText}" Width="80" />
+                    <DataGridTextColumn Header="Начало" Binding="{Binding StartText}" Width="100" />
+                    <DataGridTextColumn Header="Конец" Binding="{Binding EndText}" Width="100" />
+                    <DataGridTextColumn Header="День" Binding="{Binding DayText}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+        <Border Grid.Column="1" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Text="Звонок"/>
+                <TextBlock Text="День"/>
+                <ComboBox ItemsSource="{Binding Days}"
+                          SelectedItem="{Binding SelectedDay}"
+                          DisplayMemberPath="Text" />
+                <TextBlock Text="Номер пары (например, 4 или 3,5)"/>
+                <TextBox Text="{Binding PairNumberText, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="Начало" />
+                <TextBox Text="{Binding StartTimeText, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="Конец"/>
+                <TextBox Text="{Binding EndTimeText, UpdateSourceTrigger=PropertyChanged}" />
+                <WrapPanel Margin="0,4,0,0">
+                    <Button Content="Добавить" Command="{Binding AddCommand}" />
+                    <Button Content="Сохранить" Command="{Binding SaveCommand}" />
+                    <Button Content="Удалить" Command="{Binding DeleteCommand}" />
+                    <Button Content="Очистить" Command="{Binding ClearCommand}" />
+                </WrapPanel>
+                <TextBlock Text="{Binding Message}" />
+                <TextBlock Margin="0,8,0,0"
+                           Text="Время вводится как 08:30 или 14:00. Дробный номер задает внеплановую пару между обычными: 3,5 — между 3 и 4." />
+            </StackPanel>
+        </Border>
     </Grid>
 </UserControl>

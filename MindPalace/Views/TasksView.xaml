@@ -6,41 +6,46 @@
              xmlns:vm="clr-namespace:MindPalace.ViewModels"
              d:DataContext="{d:DesignInstance vm:TaskViewModel}"
              mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="800">
+             d:DesignHeight="600" d:DesignWidth="900">
     <Grid Margin="8">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="2*" />
             <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="380" />
         </Grid.ColumnDefinitions>
-
-        <DataGrid Grid.Column="0"
-                  ItemsSource="{Binding Tasks}"
-                  SelectedItem="{Binding SelectedTask}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  SelectionMode="Single">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Задача" Binding="{Binding DisplayTitle}" Width="*" />
-                <DataGridTextColumn Header="Сведения" Binding="{Binding Info}" Width="*" />
-            </DataGrid.Columns>
-        </DataGrid>
-        <StackPanel Grid.Column="1" Margin="12,0,0,0">
-            <TextBlock Text="Название" />
-            <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"/>
-            <TextBlock Text="Срок" />
-            <DatePicker SelectedDate="{Binding Deadline}"/>
-            <TextBlock Text="Предмет" />
-            <ComboBox ItemsSource="{Binding Subjects}"
-                      SelectedItem="{Binding SelectedSubject}"
-                      DisplayMemberPath="Name"
-                      Margin="0,2,0,12" />
-            <Button Content="Добавить задачу" Command="{Binding AddCommand}" Margin="0,0,0,6" />
-            <Button Content="Добавить подзадачу" Command="{Binding AddSubtaskCommand}" Margin="0,0,0,6" />
-            <Button Content="Сохранить" Command="{Binding SaveCommand}" Margin="0,0,0,6" />
-            <Button Content="Выполнено" Command="{Binding ToggleCommand}" Margin="0,0,0,6" />
-            <Button Content="Удалить" Command="{Binding DeleteCommand}" Margin="0,0,0,6" />
-            <Button Content="Очистить" Command="{Binding ClearCommand}" />
-            <TextBlock Text="{Binding Message}" />
-        </StackPanel>
+        <DockPanel Grid.Column="0" Margin="0,0,12,0">
+            <TextBlock DockPanel.Dock="Top"
+                       Text="Задачи и подзадачи выводятся деревом. 
+                           Чтобы добавить подзадачу или удалить задачу, 
+                           выберите ее в таблице" />
+            <DataGrid ItemsSource="{Binding Tasks}"
+                      SelectedItem="{Binding SelectedTask}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Задача" Binding="{Binding DisplayTitle}" Width="*" />
+                    <DataGridTextColumn Header="Сведения" Binding="{Binding Info}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+        <Border Grid.Column="1" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Text="Задача"  />
+                <TextBlock Text="Название" />
+                <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="Срок" />
+                <DatePicker SelectedDate="{Binding Deadline}" />
+                <TextBlock Text="Предмет"/>
+                <ComboBox ItemsSource="{Binding Subjects}"
+                          SelectedItem="{Binding SelectedSubject}"
+                          DisplayMemberPath="Name" />
+                <WrapPanel Margin="0,4,0,0">
+                    <Button Content="Добавить задачу" Command="{Binding AddCommand}" />
+                    <Button Content="Добавить подзадачу" Command="{Binding AddSubtaskCommand}" />
+                    <Button Content="Сохранить" Command="{Binding SaveCommand}" />
+                    <Button Content="Выполнено" Command="{Binding ToggleCommand}" />
+                    <Button Content="Удалить" Command="{Binding DeleteCommand}" />
+                    <Button Content="Очистить" Command="{Binding ClearCommand}" />
+                </WrapPanel>
+                <TextBlock Text="{Binding Message}" />
+            </StackPanel>
+        </Border>
     </Grid>
 </UserControl>

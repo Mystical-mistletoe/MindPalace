@@ -158,6 +158,16 @@ namespace MindPalace.ViewModels
             }
             SelectedWeek = weekToSelect;
         }
+
+        // <summary>
+        /// перечитывает список недель из бд
+        /// если передан id, выбирает эту неделю
+        /// </summary>
+        public void RefreshWeeks(int? selectId = null)
+        {
+            LoadWeeks(selectId ?? SelectedWeek?.Id);
+        }
+
         /// <summary>
         /// загружает пары выбранной недели из бд
         /// </summary>

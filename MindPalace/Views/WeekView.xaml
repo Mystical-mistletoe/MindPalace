@@ -6,68 +6,69 @@
              xmlns:vm="clr-namespace:MindPalace.ViewModels"
              d:DataContext="{d:DesignInstance vm:WeekViewModel}"
              mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="800">
+             d:DesignHeight="600" d:DesignWidth="900">
 
     <Grid Margin="8">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="380" />
         </Grid.ColumnDefinitions>
-        <DataGrid Grid.Column="0"
-                  ItemsSource="{Binding Items}"
-                  SelectedItem="{Binding SelectedItem}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  SelectionMode="Single">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="День" Binding="{Binding DayText}" Width="150" />
-                <DataGridTextColumn Header="Пара" Binding="{Binding PairText}" Width="70" />
-                <DataGridTextColumn Header="Предмет" Binding="{Binding SubjectName}" Width="*" />
-                <DataGridTextColumn Header="Аудитория" Binding="{Binding Room}" Width="110" />
-            </DataGrid.Columns>
-        </DataGrid>
+        <DockPanel Grid.Column="0" Margin="0,0,12,0">
+            <TextBlock DockPanel.Dock="Top"
+                       Text="Выберите пару в таблице, чтобы изменить ее справа. Дробный номер задает положение пары: 3,5 - между 3-й и 4-й, 0,5 — перед 1-й" />
+            <DataGrid ItemsSource="{Binding Items}"
+                      SelectedItem="{Binding SelectedItem}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="День" Binding="{Binding DayText}" Width="140" />
+                    <DataGridTextColumn Header="Пара" Binding="{Binding PairText}" Width="70" />
+                    <DataGridTextColumn Header="Предмет" Binding="{Binding SubjectName}" Width="*" />
+                    <DataGridTextColumn Header="Аудитория" Binding="{Binding Room}" Width="110" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="12,0,0,0">
             <StackPanel>
-                <TextBlock Text="Неделя" />
-                <ComboBox ItemsSource="{Binding Weeks}"
-                          SelectedItem="{Binding SelectedWeek}"
-                          DisplayMemberPath="DisplayName"
-                          Margin="0,2,0,8" />
-                <TextBlock Text="Новая неделя: номер" />
-                <TextBox Text="{Binding WeekNumberText, UpdateSourceTrigger=PropertyChanged}"/>
-                <TextBlock Text="Новая неделя: начало (понедельник)" />
-                <DatePicker SelectedDate="{Binding WeekStartDate}"/>
-                <Grid Margin="0,0,0,14">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0" Content="Добавить неделю"
-                            Command="{Binding AddWeekCommand}"/>
-                    <Button Grid.Column="1" Content="Удалить неделю"
-                            Command="{Binding DeleteWeekCommand}" />
-                </Grid>
-                <TextBlock Text="День недели" />
-                <ComboBox ItemsSource="{Binding Days}"
-                          SelectedItem="{Binding SelectedDay}"
-                          DisplayMemberPath="Text" />
-                <TextBlock Text="Номер пары"/>
-                <TextBox Text="{Binding PairNumberText, UpdateSourceTrigger=PropertyChanged}"
-                        />
-                <TextBlock Text="Предмет"/>
-                <ComboBox ItemsSource="{Binding Subjects}"
-                          SelectedItem="{Binding SelectedSubject}"
-                          DisplayMemberPath="Name"
-                          Margin="0,2,0,8"/>
-
-                <TextBlock Text="Аудитория" />
-                <TextBox Text="{Binding Room, UpdateSourceTrigger=PropertyChanged}" />
-                <Button Content="Добавить пару" Command="{Binding AddItemCommand}" Margin="0,0,0,6" />
-                <Button Content="Сохранить пару" Command="{Binding SaveItemCommand}" Margin="0,0,0,6" />
-                <Button Content="Удалить пару" Command="{Binding DeleteItemCommand}" Margin="0,0,0,6" />
-                <Button Content="Очистить поля" Command="{Binding ClearItemCommand}" />
-
-                <TextBlock Text="{Binding Message}"/>
+                <Border>
+                    <StackPanel>
+                        <TextBlock Text="Неделя"  />
+                        <TextBlock Text="Выбранная неделя"  />
+                        <ComboBox ItemsSource="{Binding Weeks}"
+                                  SelectedItem="{Binding SelectedWeek}"
+                                  DisplayMemberPath="DisplayName" />
+                        <TextBlock Text="Новая неделя: номер"  />
+                        <TextBox Text="{Binding WeekNumberText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Новая неделя: начало (понедельник)" />
+                        <DatePicker SelectedDate="{Binding WeekStartDate}" />
+                        <WrapPanel Margin="0,4,0,0">
+                            <Button Content="Добавить неделю" Command="{Binding AddWeekCommand}" />
+                            <Button Content="Удалить неделю" Command="{Binding DeleteWeekCommand}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <Border Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Пара"/>
+                        <TextBlock Text="День недели"/>
+                        <ComboBox ItemsSource="{Binding Days}"
+                                  SelectedItem="{Binding SelectedDay}"
+                                  DisplayMemberPath="Text" />
+                        <TextBlock Text="Номер пары (например, 4 или 3,5)" />
+                        <TextBox Text="{Binding PairNumberText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Предмет" />
+                        <ComboBox ItemsSource="{Binding Subjects}"
+                                  SelectedItem="{Binding SelectedSubject}"
+                                  DisplayMemberPath="Name" />
+                        <TextBlock Text="Аудитория" />
+                        <TextBox Text="{Binding Room, UpdateSourceTrigger=PropertyChanged}" />
+                        <WrapPanel Margin="0,4,0,0">
+                            <Button Content="Добавить пару" Command="{Binding AddItemCommand}" />
+                            <Button Content="Сохранить" Command="{Binding SaveItemCommand}" />
+                            <Button Content="Удалить" Command="{Binding DeleteItemCommand}" />
+                            <Button Content="Очистить" Command="{Binding ClearItemCommand}" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Message}" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </ScrollViewer>
     </Grid>

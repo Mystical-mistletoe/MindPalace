@@ -8,7 +8,11 @@
         xmlns:local="clr-namespace:MindPalace"
         d:DataContext="{d:DesignInstance vm:MainViewModel}"
         mc:Ignorable="d"
-        Title="Чертоги разума" Height="720" Width="1200">
+        Title="Чертоги разума"
+        Height="820" Width="1280"
+        MinHeight="640" MinWidth="1040"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" FontSize="13">
     <DockPanel>
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="Файл">
@@ -28,9 +32,38 @@
             </MenuItem>
         </Menu>
 
+        <Border DockPanel.Dock="Top">
+            <DockPanel>
+                <TextBlock Text="Неделя:"
+                           VerticalAlignment="Center"
+                           FontWeight="SemiBold"
+                           Margin="0,0,8,0" />
+                <Button Content="◀"
+                        Padding="8,2"
+                        Margin="0,0,6,0"
+                        Command="{Binding Schedule.PreviousWeekCommand}"
+                        ToolTip="Предыдущая неделя" />
+                <ComboBox Width="300"
+                          Margin="0"
+                          ItemsSource="{Binding Schedule.Weeks}"
+                          SelectedItem="{Binding Schedule.SelectedWeek}"
+                          DisplayMemberPath="DisplayName" />
+                <Button Content="▶"
+                        Padding="8,2"
+                        Margin="6,0,0,0"
+                        Command="{Binding Schedule.NextWeekCommand}"
+                        ToolTip="Следующая неделя" />
+                <Button Content="+ неделя"
+                        Padding="8,2"
+                        Margin="8,0,0,0"
+                        Command="{Binding Schedule.AddNextWeekCommand}"
+                        ToolTip="Добавить следующую неделю после последней" />
+            </DockPanel>
+        </Border>
+        
         <StatusBar DockPanel.Dock="Bottom">
             <StatusBarItem>
-                <TextBlock Text="{Binding StatusText}"/>
+                <TextBlock Text="{Binding StatusText}" FontSize="12"/>
             </StatusBarItem>
         </StatusBar>
 

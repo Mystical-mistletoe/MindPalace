@@ -78,7 +78,8 @@ namespace MindPalace.ViewModels
         {
             if (value is null)
                 return;
-            PairNumberText = value.PairNumber.ToString();
+            //для отображения 3.5 а не 3.50
+            PairNumberText = value.PairNumber.ToString("0.##", CultureInfo.CurrentCulture);
             StartTimeText = value.StartText;
             EndTimeText = value.EndText;
             SelectedDay = Days.FirstOrDefault(day => day.Value == value.DayOfWeek) ?? Days[0];

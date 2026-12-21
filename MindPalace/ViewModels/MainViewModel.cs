@@ -65,6 +65,7 @@ namespace MindPalace.ViewModels
         /// </summary>
         public MainViewModel() : this(DatabaseService.CreateInitialized())
         {
+            StatsText = $"Заметок: {Notes.ActiveNoteCount} · Задач: {_database.CountTasks()} · Долгов: {_database.CountDebts()}";
         }
         /// <summary>
         /// Создает модель главного окна

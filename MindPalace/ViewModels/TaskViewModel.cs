@@ -228,7 +228,7 @@ namespace MindPalace.ViewModels
         {
             if (SelectedTask is null)
             {
-                Message = "Выберите задачу в таблице";
+                SetStatus("Выберите задачу в дереве.");
                 return;
             }
 

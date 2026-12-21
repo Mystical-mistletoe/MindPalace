@@ -11,14 +11,14 @@ public class AppDbContext : DbContext
     /// </summary>
     /// <param name="opt"></param>
     public AppDbContext(DbContextOptions<AppDbContext> opt) : base(opt) { } // не привязывает в одной бд
-    public DbSet<Subject> Subjects { get; set; }
-    public DbSet<Week> Weeks { get; set; }
-    public DbSet<BellSchedule> BellSchedules { get; set; }
-    public DbSet<ScheduleItem> ScheduleItems { get; set; }
-    public DbSet<Note> Notes { get; set; }
-    public DbSet<TaskComponent> TaskComponents { get; set; }
-    public DbSet<Homework> Homeworks { get; set; }
-    public DbSet<FileAttachment> Attachments { get; set; }
+    public DbSet<Subject> Subjects => Set<Subject>();
+    public DbSet<Week> Weeks => Set<Week>();
+    public DbSet<BellSchedule> Bells => Set<BellSchedule>();
+    public DbSet<ScheduleItem> ScheduleItems => Set<ScheduleItem>();
+    public DbSet<Note> Notes => Set<Note>();
+    public DbSet<TaskComponent> TaskComponents => Set<TaskComponent>();
+    public DbSet<Homework> Homeworks => Set<Homework>();
+    public DbSet<FileAttachment> Attachments => Set<FileAttachment>();
     /// <summary>
     /// настройка связей и индексов
     /// </summary>
@@ -27,26 +27,25 @@ public class AppDbContext : DbContext
     {
         mb.Entity<Subject>(e =>
         {
-            e.HasKey(s => s.Id);
             e.Property(s => s.Name).HasMaxLength(100).IsRequired();
             e.Property(s => s.Teacher).HasMaxLength(100);
+            e.Property(s => s.TotalHours).HasDefaultValue(0);
         });
 
         mb.Entity<Week>(e =>
         {
-            e.HasKey(w => w.Id);
+            e.Property(w => w.Number).IsRequired();
             e.HasIndex(w => w.Number).IsUnique();
         });
 
         mb.Entity<BellSchedule>(e =>
         {
-            e.HasKey(b => b.Id);
+            e.Property(b => b.PairNumber).IsRequired();
             e.HasIndex(b => new { b.DayOfWeek, b.PairNumber });
         });
 
         mb.Entity<ScheduleItem>(e =>
         {
-            e.HasKey(si => si.Id);
             e.HasOne(si => si.Week)
                 .WithMany(w => w.Items)
                 .HasForeignKey(si => si.WeekId)
@@ -61,7 +60,6 @@ public class AppDbContext : DbContext
 
         mb.Entity<Note>(e =>
         {
-            e.HasKey(n => n.Id);
             e.Property(n => n.Title).HasMaxLength(200).IsRequired();
             e.HasOne(n => n.Subject)
                 .WithMany(s => s.Notes)
@@ -71,6 +69,7 @@ public class AppDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(n => n.ScheduleItemId)
                 .OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(n => n.IsDeleted);
         });
         mb.Entity<FileAttachment>(e =>
         {
@@ -85,12 +84,16 @@ public class AppDbContext : DbContext
 
         mb.Entity<TaskComponent>(e =>
         {
-            e.HasKey(t => t.Id);
+            e.ToTable("TaskComponents");
+            e.HasDiscriminator<string>("TaskType")
+                .HasValue<TaskItem>("TaskItem")
+                .HasValue<Subtask>("Subtask");
             e.Property(t => t.Title).HasMaxLength(200).IsRequired();
             e.HasOne(t => t.Parent)
                 .WithMany(t => t.Children)
                 .HasForeignKey(t => t.ParentId)
                 .OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(t => t.ParentId);
         });
 
         mb.Entity<TaskItem>(e =>
@@ -101,7 +104,6 @@ public class AppDbContext : DbContext
                 .OnDelete(DeleteBehavior.SetNull);
         });
 
-        mb.Entity<Subtask>();
 
         mb.Entity<Homework>(e =>
         {
@@ -121,6 +123,7 @@ public class AppDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(h => h.TakeScheduleItemId)
                 .OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(h => h.PutDate);
         });
     }
 }

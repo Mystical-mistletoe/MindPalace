@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace MindPalace.Models
 {
     /// <summary>
@@ -16,7 +11,7 @@ namespace MindPalace.Models
         /// </summary>
         public int Id { get; set; } 
         /// <summary>
-        /// имя файла без папки 
+        /// имя файла без папки
         /// </summary>
         public string FileName { get; set; } = string.Empty;
         /// <summary>

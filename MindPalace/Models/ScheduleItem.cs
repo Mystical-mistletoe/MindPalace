@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace MindPalace.Models
 {
     public class ScheduleItem
@@ -32,9 +27,7 @@ namespace MindPalace.Models
         /// <summary>
         /// подпись пары в таблице: "4" или "3–4"
         /// </summary>
-        public string PairText => PairNumber == decimal.Truncate(PairNumber)
-            ? ((int)PairNumber).ToString()
-            : $"{Math.Floor(PairNumber)}–{Math.Ceiling(PairNumber)}";
+        public string PairText => PairNumbers.Format(PairNumber);
         /// <summary>
         /// вычисляет календарную дату пары
         /// </summary>

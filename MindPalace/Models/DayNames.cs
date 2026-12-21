@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace MindPalace.Models
 {
     /// <summary>
@@ -11,6 +6,28 @@ namespace MindPalace.Models
     /// </summary>
     public class DayNames
     {
+        /// <summary>
+        /// все дни недели от понедельника до воскресенья
+        /// </summary>
+        public static readonly DayOfWeek[] All =
+        {
+            DayOfWeek.Monday,
+            DayOfWeek.Tuesday,
+            DayOfWeek.Wednesday,
+            DayOfWeek.Thursday,
+            DayOfWeek.Friday,
+            DayOfWeek.Saturday,
+            DayOfWeek.Sunday
+        };
+
+        /// <summary>
+        /// номер дня для сортировки: понедельник — 1, воскресенье — 7
+        /// </summary>
+        public static int Index(DayOfWeek day)
+        {
+            return day == DayOfWeek.Sunday ? 7 : (int)day;
+        }
+
         public static string Get(DayOfWeek day)
         {
             return day switch

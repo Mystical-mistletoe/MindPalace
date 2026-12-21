@@ -5,7 +5,6 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:MindPalace.ViewModels"
         xmlns:views="clr-namespace:MindPalace.Views"
-        xmlns:local="clr-namespace:MindPalace"
         d:DataContext="{d:DesignInstance vm:MainViewModel}"
         mc:Ignorable="d"
         Title="Чертоги разума"
@@ -18,9 +17,6 @@
             <MenuItem Header="Файл">
                 <MenuItem Header="Выход" Command="{Binding ExitCommand}"/>
             </MenuItem>
-            <MenuItem Header="Справка">
-                <MenuItem Header="О программе" Command="{Binding OpenAboutCommand}"/>
-            </MenuItem>
             <MenuItem Header="Разделы">
                 <MenuItem Header="Расписание" Command="{Binding ShowScheduleCommand}"/>
                 <MenuItem Header="Заполнить неделю" Command="{Binding ShowWeeksCommand}"/>
@@ -30,68 +26,89 @@
                 <MenuItem Header="Звонки" Command="{Binding ShowBellsCommand}"/>
                 <MenuItem Header="Долги и ДЗ" Command="{Binding ShowHomeworksCommand}"/>
             </MenuItem>
+            <MenuItem Header="Справка">
+                <MenuItem Header="Справка по вкладкам" Command="{Binding OpenHelpCommand}" />
+                <MenuItem Header="О программе" Command="{Binding OpenAboutCommand}" />
+            </MenuItem>
         </Menu>
 
-        <Border DockPanel.Dock="Top">
+        <Border DockPanel.Dock="Top"
+                Background="#F3F6FA"
+                BorderBrush="#DDE3EA"
+                BorderThickness="0,0,0,1"
+                Padding="10,8">
             <DockPanel>
-                <TextBlock Text="Неделя:"
-                           VerticalAlignment="Center"
-                           FontWeight="SemiBold"
-                           Margin="0,0,8,0" />
-                <Button Content="◀"
-                        Padding="8,2"
-                        Margin="0,0,6,0"
-                        Command="{Binding Schedule.PreviousWeekCommand}"
-                        ToolTip="Предыдущая неделя" />
-                <ComboBox Width="300"
-                          Margin="0"
-                          ItemsSource="{Binding Schedule.Weeks}"
-                          SelectedItem="{Binding Schedule.SelectedWeek}"
-                          DisplayMemberPath="DisplayName" />
-                <Button Content="▶"
-                        Padding="8,2"
-                        Margin="6,0,0,0"
-                        Command="{Binding Schedule.NextWeekCommand}"
-                        ToolTip="Следующая неделя" />
-                <Button Content="+ неделя"
-                        Padding="8,2"
+                <Button DockPanel.Dock="Right"
+                        Content="?"
+                        Width="30"
+                        Height="26"
+                        Padding="0"
                         Margin="8,0,0,0"
-                        Command="{Binding Schedule.AddNextWeekCommand}"
-                        ToolTip="Добавить следующую неделю после последней" />
+                        FontWeight="Bold"
+                        Command="{Binding OpenHelpCommand}"
+                        ToolTip="Справка: что умеет каждая вкладка" />
+
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Неделя:"
+                               VerticalAlignment="Center"
+                               FontWeight="SemiBold"
+                               Margin="0,0,8,0" />
+                    <Button Content="◀"
+                            Padding="8,2"
+                            Command="{Binding Schedule.PreviousWeekCommand}"
+                            ToolTip="Предыдущая неделя" />
+                    <ComboBox Width="270"
+                              ItemsSource="{Binding Schedule.Weeks}"
+                              SelectedItem="{Binding Schedule.SelectedWeek}"
+                              DisplayMemberPath="DisplayName" />
+                    <Button Content="▶"
+                            Padding="8,2"
+                            Margin="6,0,0,0"
+                            Command="{Binding Schedule.NextWeekCommand}"
+                            ToolTip="Следующая неделя" />
+                    <Button Content="+ неделя"
+                            Padding="8,2"
+                            Margin="8,0,0,0"
+                            Command="{Binding Schedule.AddNextWeekCommand}"
+                            ToolTip="Добавить следующую неделю после последней" />
+
+                    <TextBlock Text="Выбранный день:"
+                               VerticalAlignment="Center"
+                               Foreground="#6B7688"
+                               Margin="18,0,6,0" />
+                    <TextBlock Text="{Binding Schedule.SelectedDayHeader}"
+                               VerticalAlignment="Center"
+                               FontWeight="SemiBold"
+                               Foreground="#2F3E52" />
+                </StackPanel>
             </DockPanel>
         </Border>
-        
+
         <StatusBar DockPanel.Dock="Bottom">
-            <StatusBarItem>
-                <TextBlock Text="{Binding StatusText}" FontSize="12"/>
-            </StatusBarItem>
+            <StatusBarItem Content="{Binding StatusText}" />
+            <Separator />
+            <StatusBarItem Content="{Binding StatsText}" />
         </StatusBar>
 
         <TabControl Margin="8" SelectedIndex="{Binding SelectedTabIndex}">
             <TabItem Header="Расписание">
                 <views:ScheduleView DataContext="{Binding Schedule}"/>
             </TabItem>
-
             <TabItem Header="Заполнить неделю">
                 <views:WeekView DataContext="{Binding Weeks}"/>
             </TabItem>
-
             <TabItem Header="Заметки">
                 <views:NotesView DataContext="{Binding Notes}"/>
             </TabItem>
-
             <TabItem Header="Задачи">
                 <views:TasksView DataContext="{Binding Tasks}"/>
             </TabItem>
-
             <TabItem Header="Предметы">
                 <views:SubjectsView DataContext="{Binding Subjects}"/>
             </TabItem>
-
             <TabItem Header="Звонки">
                 <views:BellsView DataContext="{Binding Bells}"/>
             </TabItem>
-
             <TabItem Header="Долги и ДЗ">
                 <views:HomeworksView DataContext="{Binding Homeworks}" />
             </TabItem>

@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace MindPalace.Models
 {
     /// <summary>
@@ -16,6 +11,13 @@ namespace MindPalace.Models
         public string Teacher { get; set; } = string.Empty;
         public ExamType ExamType { get; set; } = ExamType.None;
         public string ExamTypeText => ExamTypeNames.Get(ExamType);
+
+        /// <summary>
+        /// общее количество часов по предмету
+        /// 0 — не задано
+        /// </summary>
+        public int TotalHours { get; set; }
+
         public List<ScheduleItem> ScheduleItems { get; set; } = new();
         public List<Note> Notes { get; set; } = new();
         public List<TaskItem> Tasks { get; set; } = new();

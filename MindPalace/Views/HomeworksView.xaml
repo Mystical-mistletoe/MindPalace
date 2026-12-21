@@ -1,64 +1,84 @@
 ﻿<UserControl x:Class="MindPalace.Views.HomeworksView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:vm="clr-namespace:MindPalace.ViewModels"
-             d:DataContext="{d:DesignInstance vm:HomeworkViewModel}"
-             mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="900">
-
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             d:DesignHeight="700" d:DesignWidth="1100"
+             mc:Ignorable="d">
     <Grid Margin="8">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="2*" />
-            <ColumnDefinition Width="380" />
-        </Grid.ColumnDefinitions>
-        
-        <DataGrid Grid.Column="0"
-          ItemsSource="{Binding Homeworks}"
-          SelectedItem="{Binding SelectedHomework}">
-            <DataGrid.RowStyle>
-                <Style TargetType="DataGridRow">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+            <ComboBox Width="180"
+                      ItemsSource="{Binding Subjects}"
+                      DisplayMemberPath="Name"
+                      SelectedItem="{Binding NewHomeworkSubject}" />
+            <TextBox Width="280"
+                     Margin="6,0"
+                     ToolTip="Название задания"
+                     Text="{Binding NewHomeworkTitle, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock Text="Задано:" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <DatePicker Width="140"
+                        Margin="0,0,10,0"
+                        SelectedDate="{Binding NewHomeworkAssignedDate}" />
+            <TextBlock Text="Сдать:" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <DatePicker Width="140"
+                        Margin="0,0,6,0"
+                        SelectedDate="{Binding NewHomeworkDueDate}" />
+            <Button Content="Добавить" Command="{Binding AddCommand}" />
+            <CheckBox Content="Только долги"
+                      VerticalAlignment="Center"
+                      Margin="12,0,0,0"
+                      IsChecked="{Binding ShowOnlyDebts}" />
+        </StackPanel>
+
+        <ListView Grid.Row="1" ItemsSource="{Binding Homeworks}">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Предмет" Width="150"
+                                    DisplayMemberBinding="{Binding Subject.Name}" />
+                    <GridViewColumn Header="Задание" Width="300"
+                                    DisplayMemberBinding="{Binding Title}" />
+                    <GridViewColumn Header="Задано" Width="100"
+                                    DisplayMemberBinding="{Binding StartDate, StringFormat=dd.MM.yyyy}" />
+                    <GridViewColumn Header="Сдать" Width="100"
+                                    DisplayMemberBinding="{Binding PutDate, StringFormat=dd.MM.yyyy}" />
+                    <GridViewColumn Header="Статус" Width="170"
+                                    DisplayMemberBinding="{Binding StatusText}" />
+                    <GridViewColumn Width="190">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Отметить / снять"
+                                            Padding="6,1"
+                                            Command="{Binding DataContext.ToggleSubmittedCommand,
+                                                      RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" />
+                                    <Button Content="Удалить"
+                                            Margin="4,0,0,0"
+                                            Padding="6,1"
+                                            Command="{Binding DataContext.DeleteCommand,
+                                                      RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                </GridView>
+            </ListView.View>
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsOverdue}" Value="True">
-                            <Setter Property="Foreground" Value="Red" />
-                            <Setter Property="FontWeight" Value="SemiBold" />
+                            <Setter Property="Foreground" Value="#C62828" />
+                            <Setter Property="FontWeight" Value="Bold" />
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
-            </DataGrid.RowStyle>
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Предмет" Binding="{Binding Subject.Name}" Width="150" />
-                <DataGridTextColumn Header="Работа" Binding="{Binding Title}" Width="*" />
-                <DataGridTextColumn Header="Выдано"
-                            Binding="{Binding StartDate, StringFormat={}{0:dd.MM.yyyy}}"
-                            Width="90" />
-                <DataGridTextColumn Header="Срок"
-                            Binding="{Binding PutDate, StringFormat={}{0:dd.MM.yyyy}}"
-                            Width="90" />
-                <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}" Width="130" />
-            </DataGrid.Columns>
-        </DataGrid>
-        <StackPanel Grid.Column="1" Margin="12,0,0,0">
-            <TextBlock Text="Работа" />
-            <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
-            <TextBlock Text="Предмет" />
-            <ComboBox ItemsSource="{Binding Subjects}"
-                        SelectedItem="{Binding SelectedSubject}"
-                        DisplayMemberPath="Name" />
-            <TextBlock Text="Дата выдачи" />
-            <DatePicker SelectedDate="{Binding StartDate}" />
-            <TextBlock Text="Срок сдачи" />
-            <DatePicker SelectedDate="{Binding PutDate}" />
-            <WrapPanel Margin="0,4,0,0">
-                <Button Content="Добавить" Command="{Binding AddCommand}" />
-                <Button Content="Сохранить" Command="{Binding SaveCommand}" />
-                <Button Content="Сдано / вернуть" Command="{Binding ToggleSubmittedCommand}" />
-                <Button Content="Удалить" Command="{Binding DeleteCommand}" />
-                <Button Content="Очистить" Command="{Binding ClearCommand}" />
-            </WrapPanel>
-
-            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,8,0,0" />
-        </StackPanel>
+            </ListView.ItemContainerStyle>
+        </ListView>
     </Grid>
 </UserControl>

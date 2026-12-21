@@ -1,14 +1,12 @@
 ﻿using MindPalace.Data;
 using MindPalace.Services;
 using MindPalace.ViewModels;
-using System.Configuration;
-using System.Data;
 using System.Windows;
 
 namespace MindPalace
 {
     /// <summary>
-    /// Interaction logic for App.xaml
+    /// логика запуска приложения: журнал и подготовка базы данных
     /// </summary>
     public partial class App : Application
     {

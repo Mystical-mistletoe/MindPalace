@@ -1,387 +1,215 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MindPalace.Data;
 using MindPalace.Models;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using MindPalace.Services;
 
 namespace MindPalace.ViewModels
 {
-    public partial class WeekViewModel : ObservableObject
+    /// <summary>
+    /// модель вкладки «Заполнить неделю»: сетка «пары * дни»,
+    /// выбор дня и пары, сохранение предмета прямо в ячейке
+    /// </summary>
+    public partial class WeekViewModel : ViewModelBase
     {
         private readonly DatabaseService _database;
-        /// <summary>
-        /// cписок недель для выбора
-        /// </summary>
-        public ObservableCollection<Week> Weeks { get; } = new();
+        private readonly ScheduleViewModel _schedule;
 
         /// <summary>
-        /// cписок предметов для выбора
+        /// создает модель сетки недели
         /// </summary>
-        public ObservableCollection<Subject> Subjects { get; } = new();
-
-        /// <summary>
-        /// пары выбранной недели для таблицы
-        /// </summary>
-        public ObservableCollection<ScheduleItem> Items { get; } = new();
-
-        /// <summary>
-        /// дни недели для выпадающего списка
-        /// </summary>
-        public List<DayChoice> Days { get; } = new()
+        public WeekViewModel(DatabaseService database, ScheduleViewModel schedule)
         {
-            new DayChoice { Value = DayOfWeek.Monday, Text = "Понедельник" },
-            new DayChoice { Value = DayOfWeek.Tuesday, Text = "Вторник" },
-            new DayChoice { Value = DayOfWeek.Wednesday, Text = "Среда" },
-            new DayChoice { Value = DayOfWeek.Thursday, Text = "Четверг" },
-            new DayChoice { Value = DayOfWeek.Friday, Text = "Пятница" },
-            new DayChoice { Value = DayOfWeek.Saturday, Text = "Суббота" },
-            new DayChoice { Value = DayOfWeek.Sunday, Text = "Воскресенье" }
-        };
+            _database = database ?? throw new ArgumentNullException(nameof(database));
+            _schedule = schedule ?? throw new ArgumentNullException(nameof(schedule));
 
-
-        /// <summary>
-        /// выбранная неделя
-        /// </summary>
-        [ObservableProperty]
-        private Week? _selectedWeek;
-
-        /// <summary>
-        /// номер новой недели 
-        /// </summary>
-        [ObservableProperty]
-        private string _weekNumberText = string.Empty;
-
-        /// <summary>
-        /// дата начала новой недели в поле ввода
-        /// </summary>
-        [ObservableProperty]
-        private DateTime? _weekStartDate;
-
-        /// <summary>
-        /// выбранная в таблице пара
-        /// </summary>
-        [ObservableProperty]
-        private ScheduleItem? _selectedItem;
-
-        /// <summary>
-        /// выбранный день недели для пары
-        /// </summary>
-        [ObservableProperty]
-        private DayChoice? _selectedDay;
-
-        /// <summary>
-        /// номер пары
-        /// </summary>
-        [ObservableProperty]
-        private string _pairNumberText = string.Empty;
-
-        /// <summary>
-        /// выбранный предмет для пары
-        /// </summary>
-        [ObservableProperty]
-        private Subject? _selectedSubject;
-
-        /// <summary>
-        /// аудитория
-        /// </summary>
-        [ObservableProperty]
-        private string _room = string.Empty;
-
-        /// <summary>
-        /// результат операции
-        /// </summary>
-        [ObservableProperty]
-        private string _message = string.Empty;
-
-        /// <summary>
-        /// событие о том, что расписание изменилось
-        /// </summary>
-        public event Action? Changed;
-        public WeekViewModel() : this(DatabaseService.CreateInitialized())
-        {
-        }
-        /// <summary>
-        /// создает модель складки и загружает недели и предметы из бд
-        /// </summary>
-        /// <param name="database"></param>
-        public WeekViewModel(DatabaseService database)
-        {
-            _database = database;
-            SelectedDay = Days[0];
-            WeekStartDate = GetMonday(DateTime.Today);
+            _schedule.WeekChanged += ReloadGrid;
+            _schedule.DayChanged += UpdateDaySelection;
             LoadSubjects();
-            SelectedSubject = Subjects.FirstOrDefault();
-            LoadWeeks();
         }
-        /// <summary>
-        /// возвращает понедельник недели, в которую попадает дата
-        /// </summary>
-        /// <param name="date"></param>
-        /// <returns></returns>
-        private static DateTime GetMonday(DateTime date)
-        {
-            return date.Date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
-        }
-        /// <summary>
-        /// загружает список предметов из бд
-        /// </summary>
-        private void LoadSubjects()
-        {
-            Subjects.Clear();
 
+        /// <summary>
+        /// модель расписания, с которой работает вкладка
+        /// </summary>
+        public ScheduleViewModel Schedule => _schedule;
+
+        /// <summary>
+        /// заголовки колонок быстрой сетки недели
+        /// </summary>
+        public ObservableCollection<WeekGridDayHeader> WeekGridDays { get; } = new();
+
+        /// <summary>
+        /// строки быстрой сетки недели: номера пар, включая дробные
+        /// </summary>
+        public ObservableCollection<WeekGridRow> WeekGrid { get; } = new();
+
+        /// <summary>
+        /// варианты предметов для ячеек, включая нет пары
+        /// </summary>
+        public ObservableCollection<SubjectChoice> SubjectChoices { get; } = new();
+
+        /// <summary>
+        /// событие: пары изменились через сетку недели
+        /// </summary>
+        public event Action? PairsChanged;
+
+        /// <summary>
+        /// перезагружает варианты предметов для ячеек и строит сетку заново
+        /// </summary>
+        public void LoadSubjects()
+        {
+            SubjectChoices.Clear();
+            SubjectChoices.Add(new SubjectChoice { Id = null, Name = "(нет пары)" });
             foreach (var subject in _database.GetSubjects())
-                Subjects.Add(subject);
+                SubjectChoices.Add(new SubjectChoice { Id = subject.Id, Name = subject.Name });
+            ReloadGrid();
         }
+
         /// <summary>
-        /// загружает недели из бд и выбирает нужную
+        /// строит быструю сетку «пары * дни» для выбранной недели
+        /// в строки попадают номера 1–8 и все дробные номера из пар и звонков
         /// </summary>
-        /// <param name="selectId"></param>
-        private void LoadWeeks(int? selectId = null)
+        public void ReloadGrid()
         {
-            SelectedWeek = null;
-            Weeks.Clear();
-            foreach (var week in _database.GetWeeks())
-                Weeks.Add(week);
-            Week? weekToSelect = Weeks.FirstOrDefault(week => week.Id == selectId);
-            if (weekToSelect == null)
-                weekToSelect = Weeks.FirstOrDefault();
-            if (weekToSelect == null)
-            {
-                LoadItems();
+            WeekGrid.Clear();
+            WeekGridDays.Clear();
+            if (_schedule.SelectedWeek is null)
                 return;
-            }
-            SelectedWeek = weekToSelect;
-        }
-
-        // <summary>
-        /// перечитывает список недель из бд
-        /// если передан id, выбирает эту неделю
-        /// </summary>
-        public void RefreshWeeks(int? selectId = null)
-        {
-            LoadWeeks(selectId ?? SelectedWeek?.Id);
-        }
-
-        /// <summary>
-        /// загружает пары выбранной недели из бд
-        /// </summary>
-        private void LoadItems()
-        {
-            SelectedItem = null;
-            Items.Clear();
-            if (SelectedWeek != null)
-                foreach (var item in _database.GetScheduleItems(SelectedWeek.Id))
-                    Items.Add(item);
-            Changed?.Invoke();
-
-        }
-        /// <summary>
-        /// загружает пары при смене выбранной недедли
-        /// </summary>
-        /// <param name="value"></param>
-        partial void OnSelectedWeekChanged(Week? value)
-        {
-            LoadItems();
-            Message = string.Empty;
-        }
-        /// <summary>
-        /// заполняет поля ввода при выборе пары в таблице
-        /// </summary>
-        /// <param name="value"></param>
-        partial void OnSelectedItemChanged(ScheduleItem? value)
-        {
-            if (value == null)
-                return;
-            SelectedDay = Days.FirstOrDefault(day => day.Value == value.DayOfWeek);
-            PairNumberText = value.PairNumber.ToString("0.##", CultureInfo.CurrentCulture);
-            SelectedSubject = Subjects.FirstOrDefault(subject => subject.Id == value.SubjectId);
-            Room = value.Room;
-            Message = string.Empty;
-        }
-        /// <summary>
-        /// выбирает в таблице пару
-        /// </summary>
-        /// <param name="id"></param>
-        private void SelectItemById(int id)
-        {
-            SelectedItem = Items.FirstOrDefault(item => item.Id == id);
-        }
-
-        private bool CheckPairFields(out DayOfWeek day, out decimal pairNumber, out int subjectId, out string room)
-        {
-            day = DayOfWeek.Monday;
-            pairNumber = 0;
-            subjectId = 0;
-            room = Room.Trim();
-            if (SelectedDay == null)
+            var week = _schedule.SelectedWeek;
+            var items = _database.GetScheduleItems(week.Id);
+            var byKey = items.ToDictionary(item => (item.DayOfWeek, item.PairNumber));
+            var bells = _database.GetBells();
+            foreach (var day in DayNames.All)
             {
-                Message = "Выберите день недели";
-                return false;
+                WeekGridDays.Add(new WeekGridDayHeader
+                {
+                    Day = day,
+                    Date = week.GetDate(day),
+                    IsSelected = _schedule.SelectedDay == day
+                });
             }
-            day = SelectedDay.Value;
 
-            string pairText = (PairNumberText ?? string.Empty).Replace(',', '.').Trim();
-            if (!decimal.TryParse(pairText, NumberStyles.Number,
-                    CultureInfo.InvariantCulture, out pairNumber) || pairNumber <= 0)
+            var numbers = new SortedSet<decimal>();
+            for (var number = 1m; number <= 8m; number++)
             {
-                Message = "Введите номер пары, например 4 или 3,5";
-                return false;
+                numbers.Add(number);
             }
-
-
-            if (SelectedSubject == null)
+            foreach (var item in items.Where(item => item.PairNumber > 0))
             {
-                Message = "Выберите предмет";
-                return false;
+                numbers.Add(item.PairNumber);
             }
+            foreach (var bell in bells.Where(bell => bell.PairNumber > 0))
+            {
+                numbers.Add(bell.PairNumber);
+            }
+            foreach (var number in numbers)
+            {
+                var row = new WeekGridRow { PairNumber = number };
+                foreach (var day in DayNames.All)
+                {
+                    byKey.TryGetValue((day, number), out var item);
+                    var cell = new WeekGridCell
+                    {
+                        Day = day,
+                        PairNumber = number,
+                        DayName = DayNames.Get(day),
+                        TimeText = BellResolver.ResolveTimeText(bells, day, number),
+                        RoomText = item?.Room ?? string.Empty,
+                        Changed = SaveCell
+                    };
 
-            subjectId = SelectedSubject.Id;
-            return true;
+                    cell.SetSilently(SubjectChoices
+                        .FirstOrDefault(choice => choice.Id == item?.SubjectId)
+                        ?? SubjectChoices.FirstOrDefault());
+
+                    row.Cells.Add(cell);
+                }
+
+                WeekGrid.Add(row);
+            }
         }
 
-
+        /// <summary>
+        /// подсвечивает выбранный день в заголовках колонок
+        /// </summary>
+        private void UpdateDaySelection()
+        {
+            foreach (var header in WeekGridDays)
+            {
+                header.IsSelected = header.Day == _schedule.SelectedDay;
+            }
+        }
 
         /// <summary>
-        /// добавляет новую неделю
+        /// выбирает день нажатием на заголовок колонки в сетке недели
         /// </summary>
         [RelayCommand]
-        private void AddWeek()
+        private void SelectWeekDay(WeekGridDayHeader? header)
         {
-            if (!int.TryParse(WeekNumberText, out int number) || number <= 0)
-            {
-                Message = "Номер недели должен быть числом и больше нуля";
+            if (header is null)
                 return;
-            }
-
-            if (WeekStartDate == null)
-            {
-                Message = "Укажите дату начала недели";
-                return;
-            }
-
-            if (WeekStartDate.Value.DayOfWeek != DayOfWeek.Monday)
-            {
-                Message = "Дата начала недели должна быть понедельником";
-                return;
-            }
-
-            if (Weeks.Any(week => week.Number == number))
-            {
-                Message = "Неделя с таким номером уже есть";
-                return;
-            }
-
-            int id = _database.AddWeek(number, WeekStartDate.Value);
-
-            LoadWeeks(id);
-            WeekNumberText = string.Empty;
-            WeekStartDate = GetMonday(DateTime.Today);
-            Message = "Неделя добавлена";
+            _schedule.SelectDay(header.Day);
+            SetStatus($"Выбран день: {header.Header}");
         }
 
         /// <summary>
-        /// удаляет выбранную неделю вместе с ее парами
+        /// выбирает строку пары в сетке недели: если пара есть — заполняет форму
+        /// для редактирования, если нет — готовит форму для добавления новой пары
         /// </summary>
         [RelayCommand]
-        private void DeleteWeek()
+        private void SelectWeekPair(WeekGridRow? row)
         {
-            if (SelectedWeek == null)
-            {
-                Message = "Выберите неделю в списке";
-                return;
-            }
-            _database.DeleteWeek(SelectedWeek.Id);
-            LoadWeeks();
-            Message = "Неделя удалена";
-        }
-        /// <summary>
-        /// добавляет пару в выбранную неделю
-        /// </summary>
-        [RelayCommand]
-        private void AddItem()
-        {
-            if (SelectedWeek == null)
-            {
-                Message = "Сначала выберите или добавьте неделю";
-                return;
-            }
-            if (!CheckPairFields(out DayOfWeek day, out decimal pairNumber, out int subjectId, out string room))
+            if (row is null || _schedule.SelectedWeek is null)
                 return;
 
-            if (Items.Any(item => item.DayOfWeek == day && item.PairNumber == pairNumber))
+            var day = _schedule.SelectedDay ?? DayOfWeek.Monday;
+            _schedule.SelectDay(day);
+
+            var pair = _schedule.ScheduleDays
+                .FirstOrDefault(group => group.Day == day)?.Pairs
+                .FirstOrDefault(item => item.PairNumber == row.PairNumber);
+
+            if (pair is not null)
             {
-                Message = "В этот день уже есть пара с таким номером";
+                _schedule.SelectPair(pair);
                 return;
             }
-            int weekId = SelectedWeek.Id;
-            int id = _database.AddScheduleItem(weekId, subjectId, day, pairNumber, room);
-            LoadItems();
-            SelectItemById(id);
-            Message = "Пара добавлена";
+
+            _schedule.PrepareNewPair(day, row.PairNumber);
+            SetStatus($"Новая пара: {DayNames.Get(day)}, {row.PairText}. Выберите предмет и аудиторию, затем нажмите «Добавить пару»");
         }
+
         /// <summary>
-        /// сохраняет изменения выбранной пары
+        /// сохраняет предмет из ячейки быстрой сетки недели
+        /// пустой вариант удаляет пару
         /// </summary>
-        [RelayCommand]
-        private void SaveItem()
+        private void SaveCell(WeekGridCell cell) => Run(() =>
         {
-            if (SelectedWeek == null)
+            try
             {
-                Message = "Сначала выберите или добавьте неделю";
-                return;
+                if (_schedule.SelectedWeek is null)
+                    return;
+
+                _database.SetPairSubject(
+                    _schedule.SelectedWeek.Id,
+                    cell.Day,
+                    cell.PairNumber,
+                    cell.SelectedChoice?.Id);
+
+                _schedule.Reload();
+                ReloadGrid();
+                PairsChanged?.Invoke();
+
+                SetStatus(cell.SelectedChoice?.Id is null
+                    ? $"{DayNames.Get(cell.Day)}: пара {cell.PairText} убрана из расписания"
+                    : $"{DayNames.Get(cell.Day)}: пара {cell.PairText} — {cell.SelectedChoice.Name}");
             }
-            if (SelectedItem == null)
+            catch
             {
-                Message = "Выберите пару в таблице";
-                return;
+                ReloadGrid();
+                throw;
             }
-            if (!CheckPairFields(out DayOfWeek day, out decimal pairNumber, out int subjectId, out string room))
-                return;
-            int id = SelectedItem.Id;
-            if (Items.Any(item => item.Id != id && item.DayOfWeek == day && item.PairNumber == pairNumber))
-            {
-                Message = "В этот день уже есть пара с таким номером";
-                return;
-            }
-            _database.UpdateScheduleItem(id, subjectId, day, pairNumber, room);
-            LoadItems();
-            SelectItemById(id);
-            Message = "Изменения сохранены";
-        }
-        /// <summary>
-        /// удаляет выбранную пару
-        /// </summary>
-        [RelayCommand]
-        private void DeleteItem()
-        {
-            if (SelectedItem == null)
-            {
-                Message = "Выберите пару в таблице";
-                return;
-            }
-            _database.DeleteScheduleItem(SelectedItem.Id);
-            LoadItems();
-            ClearItem();
-            Message = "Пара удалена";
-        }
-        /// <summary>
-        /// поля очищает
-        /// </summary>
-        [RelayCommand]
-        private void ClearItem()
-        {
-            SelectedItem = null;
-            SelectedDay = Days.FirstOrDefault();
-            PairNumberText = string.Empty;
-            SelectedSubject = Subjects.FirstOrDefault();
-            Room = string.Empty;
-            Message = string.Empty;
-        }
+        });
     }
 }

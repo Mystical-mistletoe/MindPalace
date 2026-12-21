@@ -1,165 +1,161 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MindPalace.Data;
 using MindPalace.Models;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Xml.Linq;
 
 namespace MindPalace.ViewModels
 {
-    public partial class SubjectViewModel : ObservableObject
+    /// <summary>
+    /// модель вкладки «Предметы»: список предметов, количество проведенных
+    /// и оставшихся пар, тип итогового испытания и общее количество часов
+    /// </summary>
+    public partial class SubjectViewModel : ViewModelBase
     {
         private readonly DatabaseService _database;
-        public ObservableCollection<Subject> Subjects { get; } = new();
-        public List<ExamTypeChoice> ExamTypes { get; }
 
         [ObservableProperty]
-        private Subject? _selectedSubject;
-        [ObservableProperty]
-        private string _name = string.Empty;
-        [ObservableProperty]
-        private string _teacher = string.Empty;
-        [ObservableProperty]
-        private ExamType _examType = ExamType.None;
-        [ObservableProperty]
-        private string _message = string.Empty;
+        private string _newSubjectName = string.Empty;
 
-        // событие список предметов изменился
-        public event Action? Changed;
+        [ObservableProperty]
+        private SubjectStatRow? _selectedSubjectStat;
+
         /// <summary>
-        /// Конструктор без параметров — нужен XAML и редактору для DataContext.
+        /// тип испытания для выбранного предмета
         /// </summary>
-        public SubjectViewModel() : this(DatabaseService.CreateInitialized())
-        {
-        }
+        [ObservableProperty]
+        private ExamTypeOption? _selectedExamType;
+
+        [ObservableProperty]
+        private string _totalHoursText = string.Empty;
+
         /// <summary>
-        /// создает модель вкладки и загружает предметы из бд
+        /// создает модель предметов и загружает данные из базы
         /// </summary>
-        /// <param name="database"></param>
         public SubjectViewModel(DatabaseService database)
         {
-            _database = database;
+            _database = database ?? throw new ArgumentNullException(nameof(database));
+
             ExamTypes = Enum.GetValues<ExamType>()
-                .Select(type => new ExamTypeChoice
-                {
-                    Value = type,
-                    Text = ExamTypeNames.Get(type)
-                })
+                .Select(value => new ExamTypeOption { Value = value, Name = ExamTypeNames.Get(value) })
                 .ToList();
-            LoadSubjects();
-        }
-        /// <summary>
-        /// загружает предметы из бд в таблицу
-        /// </summary>
-        private void LoadSubjects()
-        {
-            Subjects.Clear();
-            foreach (var subject in _database.GetSubjects())
-                Subjects.Add(subject);
-            Changed?.Invoke();
-        }
-        /// <summary>
-        /// заполнение полей ввода при выборе предмета в таблице
-        /// </summary>
-        /// <param name="value"></param>
-        partial void OnSelectedSubjectChanged(Subject? value)
-        {
-            if (value == null)
-                return;
-            Name = value.Name;
-            Teacher = value.Teacher;
-            ExamType = value.ExamType;
-            Message = string.Empty;
 
+            LoadSubjects();
+            ReloadStats();
         }
+
         /// <summary>
-        /// новый предмет
+        /// предметы для выпадающих списков и таблиц
+        /// </summary>
+        public ObservableCollection<Subject> Subjects { get; } = new();
+
+        /// <summary>
+        /// строки таблицы предметов с количеством пар
+        /// </summary>
+        public ObservableCollection<SubjectStatRow> SubjectStats { get; } = new();
+
+        /// <summary>
+        /// типы итогового испытания
+        /// </summary>
+        public List<ExamTypeOption> ExamTypes { get; }
+
+        /// <summary>
+        /// событие: список предметов изменился
+        /// </summary>
+        public event Action? SubjectsChanged;
+
+        /// <summary>
+        /// подставляет в форму тип испытания и часы выбранного предмета
+        /// </summary>
+        partial void OnSelectedSubjectStatChanged(SubjectStatRow? value)
+        {
+            if (value is null)
+                return;
+
+            SelectedExamType = ExamTypes.FirstOrDefault(option => option.Value == value.Subject.ExamType);
+            TotalHoursText = value.Subject.TotalHours > 0
+                ? value.Subject.TotalHours.ToString(CultureInfo.InvariantCulture)
+                : string.Empty;
+        }
+        public void LoadSubjects()
+        {
+            ReplaceItems(Subjects, _database.GetSubjects());
+        }
+        public void ReloadStats()
+        {
+            var items = _database.GetAllScheduleItems();
+            var today = DateTime.Today;
+
+            SubjectStats.Clear();
+            foreach (var subject in Subjects)
+            {
+                var subjectItems = items
+                    .Where(item => item.SubjectId == subject.Id)
+                    .ToList();
+
+                var held = subjectItems.Count(item => item.GetDate().Date <= today);
+
+                SubjectStats.Add(new SubjectStatRow
+                {
+                    Subject = subject,
+                    TotalPairs = subjectItems.Count,
+                    HeldPairs = held
+                });
+            }
+
+            SelectedSubjectStat = null;
+        }
+
+        /// <summary>
+        /// добавляет предмет по названию из поля ввода
         /// </summary>
         [RelayCommand]
-        private void Add()
+        private void Add() => Run(() =>
         {
-            if (string.IsNullOrWhiteSpace(Name))
+            var subject = _database.AddSubject(NewSubjectName);
+            NewSubjectName = string.Empty;
+            LoadSubjects();
+            ReloadStats();
+            SubjectsChanged?.Invoke();
+            SetStatus($"Предмет «{subject.Name}» добавлен");
+        });
+
+        /// <summary>
+        /// сохраняет тип испытания и общее количество часов выбранного предмета
+        /// </summary>
+        [RelayCommand]
+        private void Save() => Run(() =>
+        {
+            if (SelectedSubjectStat is null || SelectedExamType is null)
             {
-                Message = "Введите название предмета";
+                SetStatus("Выберите предмет в таблице");
                 return;
             }
 
-            _database.AddSubject(Name, Teacher, ExamType);
+            var subjectId = SelectedSubjectStat.Subject.Id;
+            _database.UpdateSubject(subjectId, SelectedExamType.Value, ParseTotalHours(TotalHoursText));
             LoadSubjects();
-            Clear();
-            Message = "Предмет добавлен";
-        }
-        /// <summary>
-        /// сохранение изменений предмета
-        /// </summary>
-        [RelayCommand]
-        private void Save() 
-        {
-            if (SelectedSubject is null)
-            {
-                Message = "Выберите предмет в таблице";
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(Name))
-            {
-                Message = "Введите название предмета";
-                return;
-            }
-
-            int id = SelectedSubject.Id;
-
-            _database.UpdateSubject(id, Name, Teacher, ExamType);
-            LoadSubjects();
-
-            SelectedSubject = Subjects.FirstOrDefault(subject => subject.Id == id);
-            Message = "Изменения сохранены";
-        }
+            ReloadStats();
+            SubjectsChanged?.Invoke();
+            SetStatus("Данные предмета сохранены");
+        });
 
         /// <summary>
-        /// удаление предмета
+        /// разбирает общее количество часов из поля ввода
+        /// пустая строка означает 0
         /// </summary>
-        [RelayCommand]
-        private void Delete()
+        private static int ParseTotalHours(string? text)
         {
-            if (SelectedSubject is null)
+            var hoursText = (text ?? string.Empty).Trim();
+            if (hoursText.Length == 0)
             {
-                Message = "Выберите предмет в таблице";
-                return;
+                return 0;
             }
 
-            _database.DeleteSubject(SelectedSubject.Id);
-            LoadSubjects();
-            Clear();
-            Message = "Предмет удален";
+            if (!int.TryParse(hoursText, out var hours) || hours < 0 || hours > 10000)
+                throw new ArgumentException("Количество часов должно быть целым числом от 0 до 10000");
+            return hours;
         }
-        /// <summary>
-        /// очистка полей ввода
-        /// </summary>
-        [RelayCommand]
-        private void Clear()
-        {
-            SelectedSubject = null;
-            Name = string.Empty;
-            Teacher = string.Empty;
-            ExamType = ExamType.None;
-            Message = string.Empty;
-        }
-
-        
-    }
-
-    /// <summary>
-    /// для выбора типа экзамена
-    /// </summary>
-    public class ExamTypeChoice
-    {
-        public ExamType Value { get; set; } // что сохраняем в базу
-        public string Text { get; set; } = string.Empty; // что видит пользователь
     }
 }

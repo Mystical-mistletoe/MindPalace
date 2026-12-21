@@ -1,249 +1,174 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MindPalace.Data;
 using MindPalace.Models;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Windows;
 
 namespace MindPalace.ViewModels
 {
     /// <summary>
-    /// вкладка с долги и дз
+    /// модель вкладки «Долги и ДЗ»: список домашних заданий,
+    /// фильтр «только долги», ручное добавление и отметка о сдаче
     /// </summary>
-    public partial class HomeworkViewModel : ObservableObject
+    public partial class HomeworkViewModel : ViewModelBase
     {
         private readonly DatabaseService _database;
 
         /// <summary>
-        /// список домашних заданий для таблицы
-        /// </summary>
-        public ObservableCollection<Homework> Homeworks { get; } = new();
-
-        /// <summary>
-        /// список предметов для выбора
-        /// </summary>
-        public ObservableCollection<Subject> Subjects { get; } = new();
-
-        /// <summary>
-        /// выбранная работа в таблице
+        /// название нового домашнего задания
         /// </summary>
         [ObservableProperty]
-        private Homework? _selectedHomework;
+        private string _newHomeworkTitle = string.Empty;
 
         /// <summary>
-        /// название работы
+        /// дата, когда выдано новое домашнее задание
         /// </summary>
         [ObservableProperty]
-        private string _title = string.Empty;
+        private DateTime _newHomeworkAssignedDate = DateTime.Today;
 
         /// <summary>
-        /// выбранный предмет
+        /// дата сдачи нового домашнего задания
         /// </summary>
         [ObservableProperty]
-        private Subject? _selectedSubject;
+        private DateTime _newHomeworkDueDate = DateTime.Today.AddDays(7);
 
         /// <summary>
-        /// дата выдачи
+        /// предмет нового домашнего задания
         /// </summary>
         [ObservableProperty]
-        private DateTime? _startDate = DateTime.Today;
+        private Subject? _newHomeworkSubject;
 
         /// <summary>
-        /// срок сдачи
+        /// признак фильтра «только долги» в списке домашних заданий
         /// </summary>
         [ObservableProperty]
-        private DateTime? _putDate = DateTime.Today.AddDays(7);
+        private bool _showOnlyDebts;
 
         /// <summary>
-        /// результат операции
-        /// </summary>
-        [ObservableProperty]
-        private string _message = string.Empty;
-
-        // <summary>
-        /// событие: список работ изменился
-        /// </summary>
-        public event Action? Changed;
-
-        public HomeworkViewModel() : this(DatabaseService.CreateInitialized())
-        {
-        }
-
-        /// <summary>
-        /// создает модель вкладки и загружает данные из бд
+        /// создает модель домашних заданий и загружает данные из базы
         /// </summary>
         public HomeworkViewModel(DatabaseService database)
         {
-            _database = database;
+            _database = database ?? throw new ArgumentNullException(nameof(database));
+
             LoadSubjects();
-            SelectedSubject = Subjects.FirstOrDefault();
+            LoadHomeworks();
+        }
+
+        public ObservableCollection<Homework> Homeworks { get; } = new();
+        public ObservableCollection<Subject> Subjects { get; } = new();
+
+        /// <summary>
+        /// домашние задания изменились
+        /// </summary>
+        public event Action? Changed;
+
+        /// <summary>
+        /// переносит срок сдачи, если он оказался раньше новой даты выдачи
+        /// </summary>
+        partial void OnNewHomeworkAssignedDateChanged(DateTime value)
+        {
+            if (_newHomeworkDueDate.Date < value.Date)
+            {
+                NewHomeworkDueDate = value.Date.AddDays(7);
+            }
+        }
+
+        /// <summary>
+        /// перезагружает список при включении или выключении фильтра долгов
+        /// </summary>
+        partial void OnShowOnlyDebtsChanged(bool value)
+        {
             LoadHomeworks();
         }
 
         /// <summary>
-        /// загружает предметы из бд
+        /// перезагружает список предметов для формы
         /// </summary>
-        private void LoadSubjects()
+        public void LoadSubjects()
         {
-            Subjects.Clear();
-            foreach (var subject in _database.GetSubjects())
-                Subjects.Add(subject);
+            ReplaceItems(Subjects, _database.GetSubjects());
         }
 
         /// <summary>
-        /// загружает дз из бд
+        /// перезагружает домашние задания с учетом фильтра
         /// </summary>
-        private void LoadHomeworks()
+        public void LoadHomeworks()
         {
-            SelectedHomework = null;
-            Homeworks.Clear();
-            foreach (var homework in _database.GetHomeworks())
-                Homeworks.Add(homework);
-
-            Changed?.Invoke();
-        }
-
-        /// <summary>
-        /// заполняет поля при выборе работы в таблице
-        /// </summary>
-        partial void OnSelectedHomeworkChanged(Homework? value)
-        {
-            if (value == null)
-                return;
-            Title = value.Title;
-            SelectedSubject = Subjects.FirstOrDefault(subject => subject.Id == value.SubjectId);
-            StartDate = value.StartDate;
-            PutDate = value.PutDate;
-            Message = string.Empty;
-        }
-
-
-        /// <summary>
-        /// проверяет поля формы
-        /// </summary>
-        private bool CheckFields(out int subjectId, out DateTime startDate, out DateTime putDate)
-        {
-            subjectId = 0;
-            startDate = DateTime.Today;
-            putDate = DateTime.Today;
-            if (string.IsNullOrWhiteSpace(Title))
-            {
-                Message = "Введите название работы";
-                return false;
-            }
-            if (SelectedSubject == null)
-            {
-                Message = "Выберите предмет";
-                return false;
-            }
-            if (StartDate == null)
-            {
-                Message = "Укажите дату выдачи";
-                return false;
-            }
-            if (PutDate == null)
-            {
-                Message = "Укажите срок сдачи";
-                return false;
-            }
-            if (PutDate.Value.Date < StartDate.Value.Date)
-            {
-                Message = "Срок сдачи не может быть раньше даты выдачи";
-                return false;
-            }
-            subjectId = SelectedSubject.Id;
-            startDate = StartDate.Value.Date;
-            putDate = PutDate.Value.Date;
-            return true;
-        }
-        private void SelectById(int id)
-        {
-            SelectedHomework = Homeworks.FirstOrDefault(item => item.Id == id);
+            ReplaceItems(Homeworks, _database.GetHomeworks(ShowOnlyDebts));
         }
 
         /// <summary>
         /// добавляет новую работу
         /// </summary>
         [RelayCommand]
-        private void Add()
+        private void Add() => Run(() =>
         {
-            if (!CheckFields(out int subjectId, out DateTime startDate, out DateTime putDate))
-                return;
-            int id = _database.AddHomework(Title.Trim(), subjectId, startDate, putDate);
-            LoadHomeworks();
-            SelectById(id);
-            Message = "Работа добавлена";
-        }
-
-        /// <summary>
-        /// сохраняет изменения выбранной работы
-        /// </summary>
-        [RelayCommand]
-        private void Save()
-        {
-            if (SelectedHomework == null)
+            if (NewHomeworkSubject is null)
             {
-                Message = "Выберите работу в таблице";
+                SetStatus("Выберите предмет для задания");
                 return;
             }
-            if (!CheckFields(out int subjectId, out DateTime startDate, out DateTime putDate))
-                return;
-            int id = SelectedHomework.Id;
-            _database.UpdateHomework(id, Title.Trim(), subjectId, startDate, putDate);
-            LoadHomeworks();
-            SelectById(id);
-            Message = "Изменения сохранены";
-        }
 
+            if (string.IsNullOrWhiteSpace(NewHomeworkTitle))
+            {
+                SetStatus("Введите название задания");
+                return;
+            }
+
+            var homework = _database.AddHomework(
+                NewHomeworkTitle,
+                NewHomeworkSubject.Id,
+                NewHomeworkAssignedDate,
+                NewHomeworkDueDate);
+
+            NewHomeworkTitle = string.Empty;
+            LoadHomeworks();
+            Changed?.Invoke();
+            SetStatus($"Задание «{homework.Title}» добавлено");
+        });
 
         /// <summary>
         /// ставит или снимает отметку о сдаче
         /// </summary>
         [RelayCommand]
-        private void ToggleSubmitted()
+        private void ToggleSubmitted(Homework? homework) => Run(() =>
         {
-            if (SelectedHomework == null)
-            {
-                Message = "Выберите работу в таблице";
+            if (homework is null)
                 return;
-            }
-            int id = SelectedHomework.Id;
-            _database.ToggleHomeworkSubmitted(id);
+
+            var wasSubmitted = homework.IsSub;
+            _database.ToggleHomeworkSubmitted(homework.Id);
             LoadHomeworks();
-            SelectById(id);
-            Message = "Отметка изменена";
-        }
+            Changed?.Invoke();
+            SetStatus(wasSubmitted
+                ? $"Задание «{homework.Title}» возвращено в долги"
+                : $"Задание «{homework.Title}» отмечено сданным");
+        });
 
         /// <summary>
-        /// удаляет выбранную работу
+        /// удаляет домашнее задание после подтверждения
         /// </summary>
+        /// <param name="homework">домашнее задание</param>
         [RelayCommand]
-        private void Delete()
+        private void Delete(Homework? homework) => Run(() =>
         {
-            if (SelectedHomework == null)
-            {
-                Message = "Выберите работу в таблице";
+            if (homework is null)
                 return;
-            }
-            _database.DeleteHomework(SelectedHomework.Id);
-            LoadHomeworks();
-            Clear();
-            Message = "Работа удалена";
-        }
 
-        [RelayCommand]
-        private void Clear()
-        {
-            SelectedHomework = null;
-            Title = string.Empty;
-            SelectedSubject = Subjects.FirstOrDefault();
-            StartDate = DateTime.Today;
-            PutDate = DateTime.Today.AddDays(7);
-            Message = string.Empty;
-        }
+            var answer = MessageBox.Show(
+                $"Удалить работу «{homework.Title}»?",
+                "Удаление работы",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (answer != MessageBoxResult.Yes)
+                return;
+
+            _database.DeleteHomework(homework.Id);
+            LoadHomeworks();
+            Changed?.Invoke();
+            SetStatus("Задание удалено");
+        });
     }
 }

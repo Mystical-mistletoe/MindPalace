@@ -1,75 +1,152 @@
 ﻿<UserControl x:Class="MindPalace.Views.WeekView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:vm="clr-namespace:MindPalace.ViewModels"
-             d:DataContext="{d:DesignInstance vm:WeekViewModel}"
-             mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="900">
-
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             d:DesignHeight="700" d:DesignWidth="1100"
+             mc:Ignorable="d">
     <Grid Margin="8">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="380" />
-        </Grid.ColumnDefinitions>
-        <DockPanel Grid.Column="0" Margin="0,0,12,0">
-            <TextBlock DockPanel.Dock="Top"
-                       Text="Выберите пару в таблице, чтобы изменить ее справа. Дробный номер задает положение пары: 3,5 - между 3-й и 4-й, 0,5 — перед 1-й" />
-            <DataGrid ItemsSource="{Binding Items}"
-                      SelectedItem="{Binding SelectedItem}">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="День" Binding="{Binding DayText}" Width="140" />
-                    <DataGridTextColumn Header="Пара" Binding="{Binding PairText}" Width="70" />
-                    <DataGridTextColumn Header="Предмет" Binding="{Binding SubjectName}" Width="*" />
-                    <DataGridTextColumn Header="Аудитория" Binding="{Binding Room}" Width="110" />
-                </DataGrid.Columns>
-            </DataGrid>
-        </DockPanel>
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="12,0,0,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock TextWrapping="Wrap"
+                   Foreground="#6B7688"
+                   Margin="0,0,0,8"
+                   Text="Нажмите на день в заголовке, чтобы выбрать его. Выберите предмет в ячейке — пара сразу сохранится. Нажмите на номер пары слева, чтобы загрузить её в форму внизу или подготовить новую пару с этим номером." />
+
+        <ScrollViewer Grid.Row="1"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <Border>
-                    <StackPanel>
-                        <TextBlock Text="Неделя"  />
-                        <TextBlock Text="Выбранная неделя"  />
-                        <ComboBox ItemsSource="{Binding Weeks}"
-                                  SelectedItem="{Binding SelectedWeek}"
-                                  DisplayMemberPath="DisplayName" />
-                        <TextBlock Text="Новая неделя: номер"  />
-                        <TextBox Text="{Binding WeekNumberText, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="Новая неделя: начало (понедельник)" />
-                        <DatePicker SelectedDate="{Binding WeekStartDate}" />
-                        <WrapPanel Margin="0,4,0,0">
-                            <Button Content="Добавить неделю" Command="{Binding AddWeekCommand}" />
-                            <Button Content="Удалить неделю" Command="{Binding DeleteWeekCommand}" />
-                        </WrapPanel>
-                    </StackPanel>
-                </Border>
-                <Border Margin="0,10,0,0">
-                    <StackPanel>
-                        <TextBlock Text="Пара"/>
-                        <TextBlock Text="День недели"/>
-                        <ComboBox ItemsSource="{Binding Days}"
-                                  SelectedItem="{Binding SelectedDay}"
-                                  DisplayMemberPath="Text" />
-                        <TextBlock Text="Номер пары (например, 4 или 3,5)" />
-                        <TextBox Text="{Binding PairNumberText, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="Предмет" />
-                        <ComboBox ItemsSource="{Binding Subjects}"
-                                  SelectedItem="{Binding SelectedSubject}"
-                                  DisplayMemberPath="Name" />
-                        <TextBlock Text="Аудитория" />
-                        <TextBox Text="{Binding Room, UpdateSourceTrigger=PropertyChanged}" />
-                        <WrapPanel Margin="0,4,0,0">
-                            <Button Content="Добавить пару" Command="{Binding AddItemCommand}" />
-                            <Button Content="Сохранить" Command="{Binding SaveItemCommand}" />
-                            <Button Content="Удалить" Command="{Binding DeleteItemCommand}" />
-                            <Button Content="Очистить" Command="{Binding ClearItemCommand}" />
-                        </WrapPanel>
-                        <TextBlock Text="{Binding Message}" />
-                    </StackPanel>
-                </Border>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <TextBlock Text="Пара"
+                               Width="90"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Bottom"
+                               Margin="0,0,6,0" />
+                    <ItemsControl ItemsSource="{Binding WeekGridDays}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Width="152"
+                                        Margin="0,0,6,0"
+                                        Padding="4,2"
+                                        HorizontalContentAlignment="Center"
+                                        ToolTip="Выбрать этот день"
+                                        Command="{Binding DataContext.SelectWeekDayCommand,
+                                                  RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <TextBlock Text="{Binding Header}" FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#2F3E52" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                        <Setter Property="Foreground" Value="#2E7D32" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="Foreground" Value="#0D47A1" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <ItemsControl ItemsSource="{Binding WeekGrid}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <Button Style="{StaticResource LinkButton}"
+                                        Width="90"
+                                        VerticalAlignment="Center"
+                                        Margin="0,0,6,0"
+                                        HorizontalContentAlignment="Left"
+                                        ToolTip="Выбрать пару с этим номером в выбранный день"
+                                        Command="{Binding DataContext.SelectWeekPairCommand,
+                                                  RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <TextBlock Text="{Binding Title}"
+                                               Foreground="#2F3E52"
+                                               TextWrapping="Wrap" />
+                                </Button>
+                                <ItemsControl ItemsSource="{Binding Cells}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Width="152" Margin="0,0,6,0">
+                                                <ComboBox ItemsSource="{Binding DataContext.SubjectChoices,
+                                                                        RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                          DisplayMemberPath="Name"
+                                                          SelectedItem="{Binding SelectedChoice, Mode=TwoWay}"
+                                                          ToolTip="{Binding ToolTip}"
+                                                          FontSize="12" />
+                                                <TextBlock Text="{Binding TimeText}"
+                                                           FontSize="10"
+                                                           Foreground="#8A94A6"
+                                                           Margin="2,1,0,0" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
             </StackPanel>
         </ScrollViewer>
+
+        <GroupBox Grid.Row="2" Header="Пара в расписании" Padding="8" Margin="0,10,0,0">
+            <StackPanel>
+                <WrapPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,14,6">
+                        <TextBlock Text="День:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding Schedule.SelectedDayHeader}"
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Foreground="#2F3E52" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,14,6">
+                        <TextBlock Text="Пара №:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBox Width="70"
+                                 Text="{Binding Schedule.PairNumberText, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Например: 4 или 3,5" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,14,6">
+                        <TextBlock Text="Предмет:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <ComboBox Width="330"
+                                  ItemsSource="{Binding Schedule.Subjects}"
+                                  DisplayMemberPath="Name"
+                                  SelectedItem="{Binding Schedule.SelectedSubject}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock Text="Аудитория:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBox Width="110"
+                                 Text="{Binding Schedule.EditRoom, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </WrapPanel>
+
+                <WrapPanel Margin="0,4,0,0">
+                    <Button Content="Добавить пару" Command="{Binding Schedule.AddItemCommand}" />
+                    <Button Content="Сохранить" Command="{Binding Schedule.SaveItemCommand}" />
+                    <Button Content="Удалить" Command="{Binding Schedule.DeleteItemCommand}" />
+                </WrapPanel>
+            </StackPanel>
+        </GroupBox>
     </Grid>
 </UserControl>

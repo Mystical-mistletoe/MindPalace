@@ -1,47 +1,65 @@
 ﻿<UserControl x:Class="MindPalace.Views.SubjectsView"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:vm="clr-namespace:MindPalace.ViewModels"
-        d:DataContext="{d:DesignInstance vm:SubjectViewModel}"
-        mc:Ignorable="d"
-        d:DesignHeight="600" d:DesignWidth="900">
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             d:DesignHeight="700" d:DesignWidth="1100"
+             mc:Ignorable="d">
     <Grid Margin="8">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="380" />
-        </Grid.ColumnDefinitions>
-        <DataGrid Grid.Column="0"
-                  ItemsSource="{Binding Subjects}"
-                  SelectedItem="{Binding SelectedSubject}"
-                  IsReadOnly="True">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
-                <DataGridTextColumn Header="Преподаватель" Binding="{Binding Teacher}" Width="*" />
-                <DataGridTextColumn Header="Экзамен" Binding="{Binding ExamTypeText}" Width="160" />
-            </DataGrid.Columns>
-        </DataGrid>
-        <Border Grid.Column="1" VerticalAlignment="Top">
-            <StackPanel>
-                <TextBlock Text="Предмет" />
-                <TextBlock Text="Название" />
-                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="Преподаватель" />
-                <TextBox Text="{Binding Teacher, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="Тип экзамена" />
-                <ComboBox ItemsSource="{Binding ExamTypes}"
-                          DisplayMemberPath="Text"
-                          SelectedValuePath="Value"
-                          SelectedValue="{Binding ExamType}" />
-                <WrapPanel Margin="0,4,0,0">
-                    <Button Content="Добавить" Command="{Binding AddCommand}" />
-                    <Button Content="Сохранить" Command="{Binding SaveCommand}" />
-                    <Button Content="Удалить" Command="{Binding DeleteCommand}" />
-                    <Button Content="Очистить" Command="{Binding ClearCommand}" />
-                </WrapPanel>
-                <TextBlock Text="{Binding Message}" />
-            </StackPanel>
-        </Border>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBox Width="280"
+                     ToolTip="Название нового предмета"
+                     Text="{Binding NewSubjectName, UpdateSourceTrigger=PropertyChanged}" />
+            <Button Content="Добавить предмет" Command="{Binding AddCommand}" />
+            <TextBlock Text="Количество пар считается по всему расписанию; «осталось» — пары после сегодняшней даты."
+                       VerticalAlignment="Center"
+                       Foreground="#6B7688" />
+        </StackPanel>
+
+        <ListView Grid.Row="1"
+                  ItemsSource="{Binding SubjectStats}"
+                  SelectedItem="{Binding SelectedSubjectStat}">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Предмет" Width="220"
+                                    DisplayMemberBinding="{Binding Name}" />
+                    <GridViewColumn Header="Преподаватель" Width="200"
+                                    DisplayMemberBinding="{Binding Teacher}" />
+                    <GridViewColumn Header="Тип испытания" Width="190"
+                                    DisplayMemberBinding="{Binding ExamTypeText}" />
+                    <GridViewColumn Header="Всего часов" Width="95"
+                                    DisplayMemberBinding="{Binding TotalHoursText}" />
+                    <GridViewColumn Header="Всего пар" Width="90"
+                                    DisplayMemberBinding="{Binding TotalPairs}" />
+                    <GridViewColumn Header="Проведено" Width="100"
+                                    DisplayMemberBinding="{Binding HeldPairs}" />
+                    <GridViewColumn Header="Осталось" Width="100"
+                                    DisplayMemberBinding="{Binding RemainingPairs}" />
+                </GridView>
+            </ListView.View>
+        </ListView>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+            <TextBlock Text="Тип испытания:"
+                       VerticalAlignment="Center"
+                       Margin="0,0,8,0" />
+            <ComboBox Width="230"
+                      ItemsSource="{Binding ExamTypes}"
+                      DisplayMemberPath="Name"
+                      SelectedItem="{Binding SelectedExamType}" />
+            <TextBlock Text="Всего часов:"
+                       VerticalAlignment="Center"
+                       Margin="14,0,8,0" />
+            <TextBox Width="70"
+                     ToolTip="Общее количество часов по предмету (целое число)"
+                     Text="{Binding TotalHoursText, UpdateSourceTrigger=PropertyChanged}" />
+            <Button Content="Сохранить" Command="{Binding SaveCommand}" />
+        </StackPanel>
     </Grid>
 </UserControl>

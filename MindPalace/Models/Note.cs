@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace MindPalace.Models
 {
     /// <summary>
-    /// Заметка: заголовок, текст и признак удаления.
+    /// заметка: заголовок, текст и признак удаления
     /// </summary>
     public class Note
     {
@@ -39,7 +34,7 @@ namespace MindPalace.Models
         public List<FileAttachment> Attachments { get; set; } = new();
 
         /// <summary>
-        /// Помечает заметку удаленной 
+        /// помечает заметку удаленной
         /// заметку можно восстановить (остается в бд)
         /// </summary>
         public void SoftDelete()
@@ -48,7 +43,15 @@ namespace MindPalace.Models
         }
 
         /// <summary>
-        /// Проверяет, что заголовок заметки заполнен.
+        /// возвращает заметку из корзины
+        /// </summary>
+        public void Restore()
+        {
+            IsDeleted = false;
+        }
+
+        /// <summary>
+        /// проверяет, что заголовок заметки заполнен
         /// </summary>
         public bool IsValid()
         {

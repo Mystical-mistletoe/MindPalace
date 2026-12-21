@@ -1,54 +1,79 @@
 ﻿<UserControl x:Class="MindPalace.Views.BellsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:vm="clr-namespace:MindPalace.ViewModels"
-             d:DataContext="{d:DesignInstance vm:BellViewModel}"
-             mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="900">
-
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             d:DesignHeight="700" d:DesignWidth="1100"
+             mc:Ignorable="d">
     <Grid Margin="8">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="370" />
+            <ColumnDefinition Width="360" />
         </Grid.ColumnDefinitions>
-        <DockPanel Grid.Column="0" Margin="0,0,12,0">
-            <TextBlock DockPanel.Dock="Top"
-                       Text="Общий звонок действует на все дни. Звонок для конкретного дня заменяет общий для этого дня и номера пары"/>
-            <DataGrid ItemsSource="{Binding Bells}"
-                      SelectedItem="{Binding SelectedBell}">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="Пара" Binding="{Binding PairText}" Width="80" />
-                    <DataGridTextColumn Header="Начало" Binding="{Binding StartText}" Width="100" />
-                    <DataGridTextColumn Header="Конец" Binding="{Binding EndText}" Width="100" />
-                    <DataGridTextColumn Header="День" Binding="{Binding DayText}" Width="*" />
-                </DataGrid.Columns>
-            </DataGrid>
+
+        <DockPanel>
+            <ListView ItemsSource="{Binding Bells}" SelectedItem="{Binding SelectedBell}">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="День" Width="170"
+                                        DisplayMemberBinding="{Binding DayText}" />
+                        <GridViewColumn Header="Пара №" Width="90"
+                                        DisplayMemberBinding="{Binding PairText}" />
+                        <GridViewColumn Header="Начало" Width="100"
+                                        DisplayMemberBinding="{Binding StartText}" />
+                        <GridViewColumn Header="Окончание" Width="110"
+                                        DisplayMemberBinding="{Binding EndText}" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
         </DockPanel>
-        <Border Grid.Column="1" VerticalAlignment="Top">
+
+        <GroupBox Grid.Column="1" Header="Звонок" Padding="8" Margin="12,0,0,0" VerticalAlignment="Top">
             <StackPanel>
-                <TextBlock Text="Звонок"/>
-                <TextBlock Text="День"/>
-                <ComboBox ItemsSource="{Binding Days}"
-                          SelectedItem="{Binding SelectedDay}"
-                          DisplayMemberPath="Text" />
-                <TextBlock Text="Номер пары (например, 4 или 3,5)"/>
-                <TextBox Text="{Binding PairNumberText, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="Начало" />
-                <TextBox Text="{Binding StartTimeText, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="Конец"/>
-                <TextBox Text="{Binding EndTimeText, UpdateSourceTrigger=PropertyChanged}" />
-                <WrapPanel Margin="0,4,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="День" VerticalAlignment="Center" Margin="0,0,8,6" />
+                    <ComboBox Grid.Column="1"
+                              Margin="0,0,0,6"
+                              ItemsSource="{Binding BellDays}"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="Value"
+                              SelectedValue="{Binding BellDay}" />
+
+                    <TextBlock Grid.Row="1" Text="Пара №" VerticalAlignment="Center" Margin="0,0,8,6" />
+                    <TextBox Grid.Row="1"
+                             Grid.Column="1"
+                             Margin="0,0,0,6"
+                             Text="{Binding BellPairNumber, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Grid.Row="2" Text="Начало" VerticalAlignment="Center" Margin="0,0,8,6" />
+                    <TextBox Grid.Row="2"
+                             Grid.Column="1"
+                             Margin="0,0,0,6"
+                             Text="{Binding BellStart, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Grid.Row="3" Text="Окончание" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBox Grid.Row="3"
+                             Grid.Column="1"
+                             Text="{Binding BellEnd, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+
+                <WrapPanel Margin="0,10,0,0">
                     <Button Content="Добавить" Command="{Binding AddCommand}" />
                     <Button Content="Сохранить" Command="{Binding SaveCommand}" />
                     <Button Content="Удалить" Command="{Binding DeleteCommand}" />
-                    <Button Content="Очистить" Command="{Binding ClearCommand}" />
                 </WrapPanel>
-                <TextBlock Text="{Binding Message}" />
-                <TextBlock Margin="0,8,0,0"
-                           Text="Время вводится как 08:30 или 14:00. Дробный номер задает внеплановую пару между обычными: 3,5 — между 3 и 4." />
             </StackPanel>
-        </Border>
+        </GroupBox>
     </Grid>
 </UserControl>

@@ -1,23 +1,25 @@
-﻿
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MindPalace.Data;
-using MindPalace.Models;
 using MindPalace.Services;
 using MindPalace.Views;
 using System.Windows;
-using System.Windows.Input;
 
 namespace MindPalace.ViewModels
 {
     /// <summary>
-    /// главное окно: меню, вкладки
+    /// модель главного окна: меню, вкладки, строка состояния и связь
+    /// между отдельными моделями разделов
     /// </summary>
     public partial class MainViewModel : ObservableObject
     {
+        private readonly DatabaseService _database;
 
         [ObservableProperty]
-        private string _statusText = "Работает";
+        private string _statusText = "Готово";
+
+        [ObservableProperty]
+        private string _statsText = string.Empty;
 
         /// <summary>
         /// номер выбранной вкладки
@@ -25,9 +27,49 @@ namespace MindPalace.ViewModels
         [ObservableProperty]
         private int _selectedTabIndex;
 
+        public MainViewModel(DatabaseService database)
+        {
+            _database = database ?? throw new ArgumentNullException(nameof(database));
+
+            Schedule = new ScheduleViewModel(database);
+            Weeks = new WeekViewModel(database, Schedule);
+            Notes = new NoteViewModel(database, Schedule);
+            Tasks = new TaskViewModel(database);
+            Subjects = new SubjectViewModel(database);
+            Bells = new BellViewModel(database);
+            Homeworks = new HomeworkViewModel(database);
+
+            Schedule.StatusChanged += SetStatus;
+            Weeks.StatusChanged += SetStatus;
+            Notes.StatusChanged += SetStatus;
+            Tasks.StatusChanged += SetStatus;
+            Subjects.StatusChanged += SetStatus;
+            Bells.StatusChanged += SetStatus;
+            Homeworks.StatusChanged += SetStatus;
+
+            Schedule.PairsChanged += OnSchedulePairsChanged;
+            Weeks.PairsChanged += OnWeekPairsChanged;
+            Schedule.NotesChanged += OnScheduleNotesChanged;
+            Schedule.OpenNoteRequested += OnOpenNoteRequested;
+            Schedule.HomeworksChanged += OnScheduleHomeworksChanged;
+
+            Notes.Changed += OnNotesChanged;
+            Notes.OpenNotesRequested += () => SelectedTabIndex = 2;
+
+            Subjects.SubjectsChanged += OnSubjectsChanged;
+            Bells.Changed += OnBellsChanged;
+            Homeworks.Changed += OnHomeworksChanged;
+            Tasks.Changed += UpdateStatus;
+
+            UpdateStatus();
+        }
+
         /// <summary>
-        /// модель вкладки расписание
+        /// создает модель главного окна с базой данных по умолчанию
         /// </summary>
+        public MainViewModel() : this(DatabaseService.CreateInitialized())
+        {
+        }
         public ScheduleViewModel Schedule { get; }
 
         /// <summary>
@@ -44,122 +86,165 @@ namespace MindPalace.ViewModels
         /// </summary>
         public TaskViewModel Tasks { get; }
 
-        /// <summary>
-        /// модель вкладки предметы
-        /// </summary>
         public SubjectViewModel Subjects { get; }
 
-        /// <summary>
-        /// модель вкладки звонки
-        /// </summary>
         public BellViewModel Bells { get; }
-
         /// <summary>
         /// модель вкладки долги и ДЗ
         /// </summary>
         public HomeworkViewModel Homeworks { get; }
 
-        /// <summary>
-        /// Конструктор без параметров — нужен XAML и редактору для DataContext
-        /// перенесен в сервис
-        /// </summary>
-        public MainViewModel() : this(DatabaseService.CreateInitialized())
-        {
-            StatsText = $"Заметок: {Notes.ActiveNoteCount} · Задач: {_database.CountTasks()} · Долгов: {_database.CountDebts()}";
-        }
-        /// <summary>
-        /// Создает модель главного окна
-        /// </summary>
-        public MainViewModel(DatabaseService database)
-        {
-            Notes = new NoteViewModel(database);
-            Subjects = new SubjectViewModel(database);
-            Tasks = new TaskViewModel(database);
-            Bells = new BellViewModel(database);
-
-            Schedule = new ScheduleViewModel(database);
-            Weeks = new WeekViewModel(database);
-            Homeworks = new HomeworkViewModel(database);
-
-            Notes.Changed += UpdateStatus;
-            Tasks.Changed += UpdateStatus;
-            Subjects.Changed += UpdateStatus;
-            Bells.Changed += UpdateStatus;
-            Homeworks.Changed += UpdateStatus;
-
-            Bells.Changed += Schedule.Reload;
-            Weeks.Changed += Schedule.Reload;
-            Schedule.WeeksChanged += () => 
-                Weeks.RefreshWeeks(Schedule.SelectedWeek?.Id);
-            UpdateStatus();
-        }
+        private void SetStatus(string message) => StatusText = message;
 
         private void UpdateStatus()
         {
-            StatusText = $"Предметов: {Subjects.Subjects.Count}, " +
-                $"звонков: {Bells.Bells.Count}, " +
-                $"заметок: {Notes.Notes.Count}, " +
-                $"задач: {Tasks.Tasks.Count}, " +
-                $"работ: {Homeworks.Homeworks.Count}";
-        }
-        [RelayCommand]
-        private void ShowSchedule()
-        {
-            SelectedTabIndex = 0;
-        }
-        [RelayCommand]
-        private void ShowWeeks()
-        {
-            SelectedTabIndex = 1;
+            StatsText = $"Заметок: {Notes.ActiveNoteCount} * Задач: {_database.CountTasks()} * Долгов: {_database.CountDebts()}";
         }
 
-        [RelayCommand]
-        private void ShowNotes()
+        /// <summary>
+        /// обновляет сетку недели и зависимые разделы после изменения пар
+        /// </summary>
+        private void OnSchedulePairsChanged()
         {
+            Weeks.ReloadGrid();
+            Subjects.ReloadStats();
+            Notes.ReloadPairOptions();
+            Homeworks.LoadHomeworks();
+            UpdateStatus();
+        }
+
+        /// <summary>
+        /// обновляет зависимые разделы после изменения пары через сетку недели
+        /// </summary>
+        private void OnWeekPairsChanged()
+        {
+            Subjects.ReloadStats();
+            Notes.ReloadPairOptions();
+            Homeworks.LoadHomeworks();
+            UpdateStatus();
+        }
+
+        /// <summary>
+        /// обновляет заметки и счетчики после действий с заметками пары
+        /// </summary>
+        private void OnScheduleNotesChanged()
+        {
+            Notes.LoadNotes(Notes.SelectedNote?.Id);
+            UpdateStatus();
+        }
+
+        private void OnOpenNoteRequested(int noteId)
+        {
+            Notes.OpenNote(noteId);
             SelectedTabIndex = 2;
         }
 
-        [RelayCommand]
-        private void ShowTasks()
-        {
-            SelectedTabIndex = 3;
-        }
-
-        [RelayCommand]
-        private void ShowSubjects()
-        {
-            SelectedTabIndex = 4;
-        }
-
-        [RelayCommand]
-        private void ShowBells()
-        {
-            SelectedTabIndex = 5;
-        }
         /// <summary>
-        /// открывает вкладку долгов и домашних заданий
+        /// обновляет домашние задания после добавления из расписания
         /// </summary>
-        [RelayCommand]
-        private void ShowHomeworks()
+        private void OnScheduleHomeworksChanged()
         {
-            SelectedTabIndex = 6;
+            Homeworks.LoadHomeworks();
+            UpdateStatus();
         }
 
+        /// <summary>
+        /// обновляет расписание и счетчики после изменения заметок
+        /// </summary>
+        private void OnNotesChanged()
+        {
+            Schedule.Reload();
+            UpdateStatus();
+        }
+
+        /// <summary>
+        /// обновляет списки предметов во всех разделах
+        /// </summary>
+        private void OnSubjectsChanged()
+        {
+            Schedule.LoadSubjects();
+            Weeks.LoadSubjects();
+            Notes.LoadSubjects();
+            Tasks.LoadSubjects();
+            Homeworks.LoadSubjects();
+            Notes.ReloadPairOptions();
+        }
+
+        /// <summary>
+        /// обновляет расписание и сетку недели после изменения звонков
+        /// </summary>
+        private void OnBellsChanged()
+        {
+            Schedule.Reload();
+            Weeks.ReloadGrid();
+        }
+
+        /// <summary>
+        /// обновляет расписание и счетчики после изменения домашних заданий
+        /// </summary>
+        private void OnHomeworksChanged()
+        {
+            Schedule.Reload();
+            UpdateStatus();
+        }
+
+
+        [RelayCommand]
+        private void ShowSchedule() => SelectedTabIndex = 0;
+
+        [RelayCommand]
+        private void ShowWeeks() => SelectedTabIndex = 1;
+
+        [RelayCommand]
+        private void ShowNotes() => SelectedTabIndex = 2;
+
+        [RelayCommand]
+        private void ShowTasks() => SelectedTabIndex = 3;
+
+        [RelayCommand]
+        private void ShowSubjects() => SelectedTabIndex = 4;
+
+        [RelayCommand]
+        private void ShowBells() => SelectedTabIndex = 5;
+
+        [RelayCommand]
+        private void ShowHomeworks() => SelectedTabIndex = 6;
+
+        /// <summary>
+        /// открывает окно «О программе»
+        /// </summary>
         [RelayCommand]
         private void OpenAbout()
         {
-            LogService.Info("Открыто О программе");
-            new AboutWindow().ShowDialog();
+            LogService.Info("Открыто окно «О программе»");
+            ShowDialog(new AboutWindow());
         }
+
         /// <summary>
-        /// Закрывает приложение
+        /// открывает окно справки с описанием вкладок
         /// </summary>
+        [RelayCommand]
+        private void OpenHelp()
+        {
+            LogService.Info("Открыто окно справки");
+            ShowDialog(new HelpWindow());
+        }
+
+        /// <summary>
+        /// показывает модальное окно с владельцем — главным окном
+        /// </summary>
+        private static void ShowDialog(Window window)
+        {
+            if (Application.Current?.MainWindow is Window owner && owner.IsLoaded)
+                window.Owner = owner;
+
+            window.ShowDialog();
+        }
         [RelayCommand]
         private void Exit()
         {
             LogService.Info("Выход через меню");
-            //для закрытия 
-            Application.Current.Shutdown();
+            Application.Current?.Shutdown();
         }
     }
 }
